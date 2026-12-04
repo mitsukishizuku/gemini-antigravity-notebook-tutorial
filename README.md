@@ -15,7 +15,9 @@ An interactive 5-module web tutorial covering **Gemini 4 & Interactions API**, *
 
 ## Opening the Tutorial
 
-Open `index.html` directly in any modern browser, serve it locally (`python -m http.server`), or enable GitHub Pages on the repository.
+**Live version (GitHub Pages):** https://mitsukishizuku.github.io/gemini-antigravity-notebook-tutorial/
+
+You can also open `index.html` directly in any modern browser or serve it locally (`python -m http.server`). Pages is published from the `main` branch root, so pushing changes to `index.html` updates the live site automatically.
 
 ## Setting Up the Official Gemini Notebook MCP Server
 
