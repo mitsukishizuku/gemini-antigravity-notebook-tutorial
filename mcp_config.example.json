@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "gemini-notebook": {
+      "command": "<PATH_TO_PYTHON_EXE>",
+      "args": [
+        "<PATH_TO_REPO>/scripts/gemini_notebook_mcp_proxy.py"
+      ],
+      "env": {
+        "GOOGLE_CLOUD_PROJECT": "<YOUR_GCP_PROJECT_ID>",
+        "GCLOUD_CMD": "<PATH_TO_GCLOUD_CMD>"
+      }
+    }
+  }
+}

@@ -1,0 +1,9 @@
+notebook_oauth_client.json
+client_secret*.json
+*credentials*.json
+mcp_config.json
+.env
+.env.*
+__pycache__/
+*.pyc
+.DS_Store

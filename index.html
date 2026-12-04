@@ -1,0 +1,2163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gemini, Antigravity &amp; Gemini Notebook — Interactive Tutorial</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --background: #f8fafc;
+      --content: #f1f5f9;
+      --card: #ffffff;
+      --sidebar: #f8fafc;
+      --card-border: #e2e8f0;
+      --border: #cbd5e1;
+      --foreground: #0f172a;
+      --muted-foreground: #475569;
+      --placeholder: #94a3b8;
+      --code-foreground: #1e293b;
+      --primary: #2563eb;
+      --primary-foreground: #ffffff;
+      --secondary: #e2e8f0;
+      --secondary-foreground: #0f172a;
+      --accent: #0284c7;
+      --link: #2563eb;
+      --success: #16a34a;
+      --warning: #d97706;
+      --error: #dc2626;
+      --chart-1: #3b82f6;
+      --chart-2: #8b5cf6;
+      --chart-3: #10b981;
+      --chart-4: #f59e0b;
+      --chart-5: #ec4899;
+      --chart-6: #06b6d4;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #0f1117;
+        --content: #161922;
+        --card: #1b1f2a;
+        --sidebar: #141720;
+        --card-border: #282e3d;
+        --border: #333b4f;
+        --foreground: #f1f5f9;
+        --muted-foreground: #94a3b8;
+        --placeholder: #64748b;
+        --code-foreground: #e2e8f0;
+        --primary: #3b82f6;
+        --primary-foreground: #ffffff;
+        --secondary: #262c3b;
+        --secondary-foreground: #f1f5f9;
+        --accent: #38bdf8;
+        --link: #60a5fa;
+        --success: #4ade80;
+        --warning: #fbbf24;
+        --error: #f87171;
+        --chart-1: #60a5fa;
+        --chart-2: #a78bfa;
+        --chart-3: #34d399;
+        --chart-4: #fbbf24;
+        --chart-5: #f472b6;
+        --chart-6: #22d3ee;
+      }
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    @property --fade-start {
+      syntax: "<length>";
+      inherits: false;
+      initial-value: 0px;
+    }
+
+    @property --fade-end {
+      syntax: "<length>";
+      inherits: false;
+      initial-value: 0px;
+    }
+
+    /* Scrollable single-row tablist with scroll-driven edge fades */
+    .tablist {
+      display: flex;
+      align-items: stretch;
+      overflow-x: auto;
+      scrollbar-width: none;
+      scroll-snap-type: inline proximity;
+      scroll-padding-inline: 2.5rem;
+      --fade-size: 2.5rem;
+      --fade-dir: right;
+      --fade-start-pos: 0;
+      --fade-end-pos: 100%;
+      mask:
+        linear-gradient(black, black) no-clip subtract,
+        linear-gradient(to var(--fade-dir), black, transparent) var(--fade-start-pos) 0 / var(--fade-start) 100% no-repeat no-clip,
+        linear-gradient(to var(--fade-dir), transparent, black) var(--fade-end-pos) 0 / var(--fade-end) 100% no-repeat no-clip;
+      animation: reveal-fade-start linear both, hide-fade-end linear both;
+      animation-timeline: scroll(self inline);
+      animation-range: 0 var(--fade-size), calc(100% - var(--fade-size)) 100%;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .tablist::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tablist:dir(rtl) {
+      --fade-dir: left;
+      --fade-start-pos: 100%;
+      --fade-end-pos: 0;
+    }
+
+    @keyframes reveal-fade-start {
+      to {
+        --fade-start: var(--fade-size);
+      }
+    }
+
+    @keyframes hide-fade-end {
+      from {
+        --fade-end: var(--fade-size);
+      }
+    }
+
+    .tablist.more-start {
+      --fade-start: var(--fade-size);
+    }
+
+    .tablist.more-end {
+      --fade-end: var(--fade-size);
+    }
+
+    .tablist {
+      transition: --fade-start 0.2s, --fade-end 0.2s;
+    }
+
+    [role="tab"] {
+      position: relative;
+      flex: none;
+      scroll-snap-align: start;
+      padding: 0.75rem 1rem;
+      font-size: 0.875rem;
+      line-height: 1.25rem;
+      font-weight: 500;
+      color: var(--muted-foreground);
+      background: transparent;
+      border: 0;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 0.15s ease;
+    }
+
+    [role="tab"]:hover {
+      color: var(--foreground);
+    }
+
+    [role="tab"]:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: -2px;
+      border-radius: 0.375rem;
+    }
+
+    /* Selection indicator uses border on pseudo-element without changing tab box dimensions */
+    [role="tab"][aria-selected="true"] {
+      color: var(--primary);
+    }
+
+    [role="tab"][aria-selected="true"]::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0;
+      border-block-end: 3px solid var(--primary);
+    }
+
+    /* Stack panels in a single grid cell so hidden="until-found" leaves zero gaps */
+    .tab-panels {
+      display: grid;
+    }
+
+    [role="tabpanel"] {
+      grid-area: 1 / 1;
+      min-width: 0;
+      position: relative;
+      z-index: 1;
+    }
+
+    [role="tabpanel"][hidden] {
+      pointer-events: none;
+      align-self: start;
+      z-index: 0;
+    }
+
+    /* Accordions: native details with custom chevron and intrinsic-size animation */
+    summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      gap: 0.625rem;
+      padding: 0.875rem 1rem;
+      cursor: pointer;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--foreground);
+      user-select: none;
+    }
+
+    summary::-webkit-details-marker {
+      display: none;
+    }
+
+    summary::before {
+      content: "";
+      inline-size: 1rem;
+      block-size: 1rem;
+      flex-shrink: 0;
+      background-color: currentColor;
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 7.5 10 12.5 15 7.5'/%3E%3C/svg%3E") no-repeat center / contain;
+      rotate: -90deg;
+    }
+
+    summary:dir(rtl)::before {
+      rotate: 90deg;
+    }
+
+    details[open] > summary::before {
+      rotate: 0deg;
+    }
+
+    details[open] > summary {
+      border-bottom: 1px solid var(--card-border);
+    }
+
+    details::details-content {
+      interpolate-size: allow-keywords;
+      overflow: clip;
+      contain: layout;
+    }
+
+    details:not([open])::details-content {
+      block-size: 0;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      summary::before {
+        transition: rotate 0.2s ease;
+      }
+
+      details::details-content {
+        transition: block-size 0.26s ease-in-out, content-visibility 0.26s ease-in-out, display 0.26s ease-in-out;
+        transition-behavior: allow-discrete;
+      }
+    }
+
+    [command="--toggle-all"][aria-expanded="true"] .expand,
+    [command="--toggle-all"][aria-expanded="false"] .collapse {
+      display: none;
+    }
+
+    .pillar-node {
+      cursor: pointer;
+      pointer-events: bounding-box;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    .pillar-node text {
+      user-select: none;
+    }
+
+    .pillar-node:hover {
+      opacity: 0.92;
+    }
+
+    pre {
+      tab-size: 2;
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-5 space-y-5 min-w-0">
+
+    <!-- Header & Progress Tracker -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
+      <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
+        <div class="space-y-1.5 min-w-0">
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <span class="px-2 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] font-medium">
+              Interactive Field Guide
+            </span>
+            <span class="px-2 py-0.5 rounded-full bg-[var(--content)] text-[var(--muted-foreground)] border border-[var(--card-border)]">
+              Notebook: Gemini, Google Antigravity (29 active sources)
+            </span>
+          </div>
+          <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-[var(--foreground)]">
+            Mastering Gemini, Google Antigravity &amp; Gemini Notebook
+          </h1>
+          <p class="text-sm text-[var(--muted-foreground)] max-w-3xl">
+            Learn how Google's frontier Gemini 4 models, Antigravity's agentic orchestration surfaces, and Gemini Notebook's grounded knowledge base + MCP server work together as one unified workflow.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <span id="progress-badge" class="text-xs font-mono px-2.5 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)]">
+            0 / 5 Modules
+          </span>
+          <span id="quiz-badge" class="text-xs font-mono px-2.5 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--border)] text-[var(--muted-foreground)]">
+            Quiz: 0 / 6
+          </span>
+          <button
+            type="button"
+            id="reset-progress-btn"
+            class="text-xs px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--content)] cursor-pointer transition-colors"
+          >
+            Reset Progress
+          </button>
+        </div>
+      </div>
+
+      <div class="space-y-1.5">
+        <div class="w-full h-2 rounded-full bg-[var(--content)] border border-[var(--card-border)] overflow-hidden">
+          <div id="progress-bar" class="h-full bg-[var(--primary)] transition-all duration-300" style="width: 0%"></div>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
+          <span id="progress-caption">Explore each module and mark it complete as you go.</span>
+          <span class="font-mono">MCP Project: budget-app-489603</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Single-row Tab Navigation -->
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden">
+      <div
+        id="main-tablist"
+        class="tablist bg-[var(--sidebar)] px-2"
+        role="tablist"
+        focusgroup="tablist nomemory"
+        aria-label="Tutorial modules"
+      >
+        <button type="button" role="tab" id="tab-overview" aria-selected="true" focusgroupstart>
+          1. Overview &amp; Notebook
+        </button>
+        <button type="button" role="tab" id="tab-gemini" aria-selected="false">
+          2. Gemini API &amp; Models
+        </button>
+        <button type="button" role="tab" id="tab-antigravity" aria-selected="false">
+          3. Antigravity &amp; /swarm
+        </button>
+        <button type="button" role="tab" id="tab-notebook" aria-selected="false">
+          4. Gemini Notebook &amp; MCP
+        </button>
+        <button type="button" role="tab" id="tab-workflows" aria-selected="false">
+          5. Playbooks &amp; Quiz
+        </button>
+      </div>
+
+      <div class="tab-panels">
+
+        <!-- ================================================================ -->
+        <!-- TAB 1: OVERVIEW & NOTEBOOK                                       -->
+        <!-- ================================================================ -->
+        <div role="tabpanel" id="panel-overview" aria-labelledby="tab-overview" tabindex="0">
+          <div class="panel-body p-4 sm:p-6 space-y-6">
+
+            <!-- Interactive 3-Pillar Architecture -->
+            <section class="space-y-3" aria-labelledby="pillars-heading">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h2 id="pillars-heading" class="text-lg font-semibold">The 3-Pillar Ecosystem</h2>
+                  <p class="text-xs text-[var(--muted-foreground)]">Click any layer in the diagram or cards below to inspect how the three tools connect.</p>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+                <div class="lg:col-span-7 bg-[var(--content)] border border-[var(--card-border)] rounded-xl p-3 sm:p-4 overflow-x-auto">
+                  <svg viewBox="0 0 640 240" class="w-full min-w-[460px] h-auto" role="group" aria-label="Architecture connecting Gemini Notebook, Antigravity, and Gemini API">
+                    <!-- Arrows -->
+                    <defs>
+                      <marker id="arrow-head" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+                        <path d="M0,0 L8,4 L0,8 Z" fill="var(--muted-foreground)" />
+                      </marker>
+                    </defs>
+
+                    <line x1="205" y1="108" x2="238" y2="108" stroke="var(--muted-foreground)" stroke-width="2" marker-end="url(#arrow-head)" />
+                    <line x1="402" y1="108" x2="435" y2="108" stroke="var(--muted-foreground)" stroke-width="2" marker-end="url(#arrow-head)" />
+                    <path d="M525 162 C525 208, 115 208, 115 162" fill="none" stroke="var(--border)" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrow-head)" />
+
+                    <text x="221" y="96" text-anchor="middle" fill="var(--muted-foreground)" font-size="12" font-family="monospace">MCP</text>
+                    <text x="418" y="96" text-anchor="middle" fill="var(--muted-foreground)" font-size="12" font-family="monospace">API</text>
+                    <text x="320" y="218" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">Artifacts, code &amp; curated sources feed back into persistent notebooks</text>
+
+                    <!-- Pillar 1: Gemini Notebook -->
+                    <g class="pillar-node" data-pillar="notebook" tabindex="0" role="button" aria-label="Inspect Gemini Notebook pillar">
+                      <rect x="20" y="48" width="182" height="110" rx="12" fill="var(--card)" stroke="var(--chart-3)" stroke-width="2.5" />
+                      <circle cx="44" cy="76" r="10" fill="var(--chart-3)" />
+                      <text x="64" y="81" fill="var(--foreground)" font-size="14" font-weight="700">Gemini Notebook</text>
+                      <text x="34" y="106" fill="var(--muted-foreground)" font-size="12">Grounded Sources</text>
+                      <text x="34" y="125" fill="var(--muted-foreground)" font-size="12">Q&amp;A, Audio &amp; Studio</text>
+                      <text x="34" y="144" fill="var(--chart-3)" font-size="12" font-family="monospace">notebook.googleapis.com</text>
+                    </g>
+
+                    <!-- Pillar 2: Antigravity -->
+                    <g class="pillar-node" data-pillar="antigravity" tabindex="0" role="button" aria-label="Inspect Google Antigravity pillar">
+                      <rect x="242" y="48" width="156" height="110" rx="12" fill="var(--card)" stroke="var(--primary)" stroke-width="2.5" />
+                      <circle cx="266" cy="76" r="10" fill="var(--primary)" />
+                      <text x="284" y="81" fill="var(--foreground)" font-size="14" font-weight="700">Antigravity</text>
+                      <text x="256" y="106" fill="var(--muted-foreground)" font-size="12">App, IDE, CLI, SDK</text>
+                      <text x="256" y="125" fill="var(--muted-foreground)" font-size="12">/plan, /swarm, Skills</text>
+                      <text x="256" y="144" fill="var(--primary)" font-size="12" font-family="monospace">Agent Orchestrator</text>
+                    </g>
+
+                    <!-- Pillar 3: Gemini Models & API -->
+                    <g class="pillar-node" data-pillar="gemini" tabindex="0" role="button" aria-label="Inspect Gemini Models and API pillar">
+                      <rect x="440" y="48" width="180" height="110" rx="12" fill="var(--card)" stroke="var(--chart-1)" stroke-width="2.5" />
+                      <circle cx="464" cy="76" r="10" fill="var(--chart-1)" />
+                      <text x="484" y="81" fill="var(--foreground)" font-size="14" font-weight="700">Gemini 4 &amp; API</text>
+                      <text x="454" y="106" fill="var(--muted-foreground)" font-size="12">Carbon / Neon / Hydrogen</text>
+                      <text x="454" y="125" fill="var(--muted-foreground)" font-size="12">Interactions &amp; Caching</text>
+                      <text x="454" y="144" fill="var(--chart-1)" font-size="12" font-family="monospace">google-genai &gt;= 3.5</text>
+                    </g>
+                  </svg>
+                </div>
+
+                <div id="pillar-inspector" class="lg:col-span-5 bg-[var(--content)] border border-[var(--card-border)] rounded-xl p-4 flex flex-col justify-between space-y-3">
+                  <!-- Populated by JS -->
+                </div>
+              </div>
+            </section>
+
+            <!-- Scenario Chooser -->
+            <section class="space-y-3 pt-2 border-t border-[var(--card-border)]" aria-labelledby="scenario-heading">
+              <div>
+                <h2 id="scenario-heading" class="text-lg font-semibold">Which Tool Should I Use?</h2>
+                <p class="text-xs text-[var(--muted-foreground)]">Pick a real-world goal to see the recommended sequence across Gemini, Antigravity, and Gemini Notebook.</p>
+              </div>
+              <div class="flex flex-wrap gap-2" id="scenario-buttons">
+                <!-- Populated by JS -->
+              </div>
+              <div id="scenario-output" class="bg-[var(--content)] border border-[var(--card-border)] rounded-xl p-4 space-y-2">
+                <!-- Populated by JS -->
+              </div>
+            </section>
+
+            <!-- Grounded Sources Browser from User's Notebook -->
+            <section class="space-y-3 pt-2 border-t border-[var(--card-border)]" aria-labelledby="sources-heading">
+              <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                <div>
+                  <h2 id="sources-heading" class="text-lg font-semibold">Your Notebook Sources Map</h2>
+                  <p class="text-xs text-[var(--muted-foreground)]">
+                    Indexed directly via your <code class="font-mono text-[var(--code-foreground)]">gemini-notebook</code> MCP server (<code class="font-mono">notebooks/ca483a6c-7582-446f-9820-638a74f9cf08</code>).
+                  </p>
+                </div>
+                <span id="sources-count" class="text-xs font-mono text-[var(--muted-foreground)]"></span>
+              </div>
+
+              <div class="flex flex-wrap gap-2" id="source-filters">
+                <!-- Filter pills via JS -->
+              </div>
+
+              <div id="sources-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <!-- Cards via JS -->
+              </div>
+
+              <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-3 text-xs text-[var(--muted-foreground)]">
+                <strong class="text-[var(--foreground)]">Note from MCP <code class="font-mono">list_sources</code>:</strong>
+                Of the 35 total sources in your notebook, <strong>29 are <code class="font-mono text-[var(--success)]">ACTIVE</code></strong> and <strong>6 are <code class="font-mono text-[var(--warning)]">FAILED</code></strong> (unreachable URLs such as Medium or paywalled/gated docs). Re-adding them as pasted Markdown via <code class="font-mono">upload_source</code> fixes unreachable web links.
+              </div>
+            </section>
+
+          </div>
+        </div>
+
+        <!-- ================================================================ -->
+        <!-- TAB 2: GEMINI API & MODELS                                       -->
+        <!-- ================================================================ -->
+        <div role="tabpanel" id="panel-gemini" aria-labelledby="tab-gemini" hidden="until-found">
+          <div class="panel-body p-4 sm:p-6 space-y-6">
+
+            <!-- Current Model Selector -->
+            <section class="space-y-3" aria-labelledby="models-heading">
+              <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
+                <div>
+                  <h2 id="models-heading" class="text-lg font-semibold">Current Gemini 4 Models &amp; Agents</h2>
+                  <p class="text-xs text-[var(--muted-foreground)]">Filter by workload to choose the right model ID. Legacy <code class="font-mono">gemini-2.5-*</code> / <code class="font-mono">2.0-*</code> / <code class="font-mono">1.5-*</code> models are deprecated.</p>
+                </div>
+                <div class="flex flex-wrap gap-1.5" id="model-filters">
+                  <!-- Populated by JS -->
+                </div>
+              </div>
+
+              <div id="models-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                <!-- Populated by JS -->
+              </div>
+            </section>
+
+            <!-- Interactive SDK Playground -->
+            <section class="space-y-3 pt-2 border-t border-[var(--card-border)]" aria-labelledby="sdk-heading">
+              <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <div>
+                  <h2 id="sdk-heading" class="text-lg font-semibold">Interactions API Code Builder</h2>
+                  <p class="text-xs text-[var(--muted-foreground)]">Uses the current GA <code class="font-mono">google-genai</code> (&gt;=3.5.0) and <code class="font-mono">@google/genai</code> (&gt;=3.5.0) SDKs (never legacy <code class="font-mono">google-generativeai</code>).</p>
+                </div>
+
+                <div class="inline-flex rounded-lg border border-[var(--border)] bg-[var(--content)] p-0.5 self-start">
+                  <button type="button" data-lang="python" class="sdk-lang-btn text-xs px-3 py-1.5 rounded-md font-medium cursor-pointer">Python</button>
+                  <button type="button" data-lang="ts" class="sdk-lang-btn text-xs px-3 py-1.5 rounded-md font-medium cursor-pointer">TypeScript</button>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap gap-2" id="sdk-pattern-pills">
+                <!-- Populated by JS -->
+              </div>
+
+              <div class="bg-[var(--content)] border border-[var(--border)] rounded-xl overflow-hidden">
+                <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 border-b border-[var(--card-border)] bg-[var(--sidebar)]">
+                  <div class="flex items-center gap-2 text-xs">
+                    <span id="sdk-title" class="font-semibold text-[var(--foreground)]"></span>
+                    <span id="sdk-api-badge" class="font-mono px-2 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)]"></span>
+                  </div>
+                  <button
+                    type="button"
+                    id="copy-sdk-btn"
+                    class="text-xs px-2.5 py-1 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] font-medium cursor-pointer hover:opacity-90"
+                  >
+                    Copy Code
+                  </button>
+                </div>
+                <pre class="p-4 overflow-x-auto text-xs leading-relaxed font-mono text-[var(--code-foreground)]"><code id="sdk-code-block"></code></pre>
+                <div id="sdk-notes" class="px-4 py-3 border-t border-[var(--card-border)] text-xs text-[var(--muted-foreground)]"></div>
+              </div>
+            </section>
+
+            <!-- Deep-Dive Accordions (AI Studio, Caching, Structured Output, Fine-Tuning) -->
+            <section class="accordion space-y-3 pt-2 border-t border-[var(--card-border)]" id="gemini-accordion" aria-labelledby="gemini-deepdive-heading">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h2 id="gemini-deepdive-heading" class="text-lg font-semibold">Core Gemini Capabilities from Your Notebook</h2>
+                <button
+                  type="button"
+                  commandfor="gemini-accordion"
+                  command="--toggle-all"
+                  aria-expanded="false"
+                  class="text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] hover:bg-[var(--sidebar)] cursor-pointer"
+                >
+                  <span class="expand">Expand all</span>
+                  <span class="collapse">Collapse all</span>
+                </button>
+              </div>
+
+              <details class="bg-[var(--content)] border border-[var(--card-border)] rounded-xl overflow-hidden">
+                <summary><span>Google AI Studio &amp; API Keys — Fastest Path to Prototyping</span></summary>
+                <div class="p-4 text-sm text-[var(--muted-foreground)] space-y-2">
+                  <p>Google AI Studio (<code class="font-mono text-[var(--code-foreground)]">aistudio.google.com</code>) gives you a browser workbench for system instructions, temperature, structured schemas, and multimodal inputs before exporting clean SDK code.</p>
+                  <ul class="list-disc pl-5 space-y-1 text-xs">
+                    <li>Store your key in <code class="font-mono">GEMINI_API_KEY</code> so <code class="font-mono">genai.Client()</code> and <code class="font-mono">new GoogleGenAI({})</code> pick it up automatically without hardcoding secrets.</li>
+                    <li>Upgrade to Paid tier for higher rate limits, 55-day interaction retention (<code class="font-mono">store=True</code> default), and <code class="font-mono">models/genie-4</code> live world simulation.</li>
+                  </ul>
+                </div>
+              </details>
+
+              <details class="bg-[var(--content)] border border-[var(--card-border)] rounded-xl overflow-hidden">
+                <summary><span>Context Caching (AI Studio &amp; Vertex AI) — Cut Latency &amp; Token Cost</span></summary>
+                <div class="p-4 text-sm text-[var(--muted-foreground)] space-y-2">
+                  <p>When repeatedly querying large shared prefixes (e.g., an entire codebase, PDF manual, or video archive across many requests), context caching pins those tokens server-side with a configurable TTL.</p>
+                  <ul class="list-disc pl-5 space-y-1 text-xs">
+                    <li><strong>Implicit vs. Explicit Caching:</strong> Gemini automatically caches repeated prompt prefixes on many requests; explicit caches let you guarantee cache hits and manage TTLs on large static corpora.</li>
+                    <li><strong>When to use:</strong> Repeated queries over the same repository, system prompt + tool definitions, or multi-turn batch evaluation.</li>
+                  </ul>
+                </div>
+              </details>
+
+              <details class="bg-[var(--content)] border border-[var(--card-border)] rounded-xl overflow-hidden">
+                <summary><span>Structured Outputs &amp; Calibrated Decisions (<code class="font-mono">response_format</code> vs <code class="font-mono">decisions.create</code>)</span></summary>
+                <div class="p-4 text-sm text-[var(--muted-foreground)] space-y-2">
+                  <p>In the modern Interactions API, pass a JSON Schema inside <code class="font-mono">response_format</code> (with <code class="font-mono">"type": "text"</code> and schema) to guarantee schema-valid JSON extraction.</p>
+                  <p class="text-xs">For closed-ended classification, binary checks, or rubric scoring over text, images, video, audio, or PDFs, use <code class="font-mono">gemini-decision-1</code> via <code class="font-mono">client.decisions.create()</code> (<code class="font-mono">v1beta</code>) instead of free-form JSON generation.</p>
+                </div>
+              </details>
+
+              <details class="bg-[var(--content)] border border-[var(--card-border)] rounded-xl overflow-hidden">
+                <summary><span>Supervised &amp; Preference Tuning vs. Grounding in Notebook</span></summary>
+                <div class="p-4 text-sm text-[var(--muted-foreground)] space-y-2">
+                  <p>Your notebook includes Colab &amp; Vertex AI tuning guides alongside context caching and Antigravity workflows. Choose the lightest lever first:</p>
+                  <ul class="list-disc pl-5 space-y-1 text-xs">
+                    <li><strong>Need up-to-date facts or private docs?</strong> Ground with <strong>Gemini Notebook</strong> or <strong>Context Caching</strong> — don't fine-tune for knowledge injection.</li>
+                    <li><strong>Need strict tone, domain formatting, or rubric alignment?</strong> Use <strong>Supervised Fine-Tuning (SFT)</strong> or <strong>Preference Tuning</strong> on Vertex AI.</li>
+                  </ul>
+                </div>
+              </details>
+            </section>
+
+          </div>
+        </div>
+
+        <!-- ================================================================ -->
+        <!-- TAB 3: ANTIGRAVITY & /SWARM                                      -->
+        <!-- ================================================================ -->
+        <div role="tabpanel" id="panel-antigravity" aria-labelledby="tab-antigravity" hidden="until-found">
+          <div class="panel-body p-4 sm:p-6 space-y-6">
+
+            <!-- Surface Switcher -->
+            <section class="space-y-3" aria-labelledby="surfaces-heading">
+              <div>
+                <h2 id="surfaces-heading" class="text-lg font-semibold">4 Ways to Run Google Antigravity</h2>
+                <p class="text-xs text-[var(--muted-foreground)]">Antigravity shares skills, rules, and MCP servers across its desktop app, IDE, CLI, and Python SDK.</p>
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="surface-buttons">
+                <!-- Populated by JS -->
+              </div>
+              <div id="surface-detail" class="bg-[var(--content)] border border-[var(--card-border)] rounded-xl p-4">
+                <!-- Populated by JS -->
+              </div>
+            </section>
+
+            <!-- Slash Command & Orchestration Explorer -->
+            <section class="space-y-3 pt-2 border-t border-[var(--card-border)]" aria-labelledby="slash-heading">
+              <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <div>
+                  <h2 id="slash-heading" class="text-lg font-semibold">Slash Commands &amp; 3-Layer Orchestration</h2>
+                  <p class="text-xs text-[var(--muted-foreground)]">Filter or search commands to inspect how Antigravity coordinates single agents, subagents, and <code class="font-mono">/swarm</code> teams.</p>
+                </div>
+                <input
+                  id="slash-search"
+                  type="search"
+                  placeholder="Filter commands (e.g. swarm, plan, schedule)..."
+                  aria-label="Filter slash commands"
+                  class="w-full sm:w-64 text-xs px-3 py-2 rounded-lg bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)] placeholder:text-[var(--placeholder)]"
+                />
+              </div>
+
+              <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                <div id="slash-list" class="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2">
+                  <!-- Populated by JS -->
+                </div>
+                <div id="slash-detail" class="lg:col-span-7 bg-[var(--content)] border border-[var(--card-border)] rounded-xl p-4 space-y-3">
+                  <!-- Populated by JS -->
+                </div>
+              </div>
+            </section>
+
+            <!-- Customizations Accordion -->
+            <section class="accordion space-y-3 pt-2 border-t border-[var(--card-border)]" id="agy-accordion" aria-labelledby="agy-custom-heading">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h2 id="agy-custom-heading" class="text-lg font-semibold">Customization System &amp; Loading Precedence</h2>
+                <button
+                  type="button"
+                  commandfor="agy-accordion"
+                  command="--toggle-all"
+                  aria-expanded="false"
+                  class="text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] hover:bg-[var(--sidebar)] cursor-pointer"
+                >
+                  <span class="expand">Expand all</span>
+                  <span class="collapse">Collapse all</span>
+                </button>
+              </div>
+
+              <details class="bg-[var(--content)] border border-[var(--card-border)] rounded-xl overflow-hidden">
+                <summary><span>Rules (<code class="font-mono">GEMINI.md</code>, <code class="font-mono">AGENTS.md</code>, <code class="font-mono">.agents/rules/</code>)</span></summary>
+                <div class="p-4 text-xs text-[var(--muted-foreground)] space-y-2">
+                  <p>Hierarchical coding standards and guardrails discovered from your current working directory up to the repository root. <code class="font-mono">always_on</code> rules load unconditionally; <code class="font-mono">model_decision</code> rules load only when relevant.</p>
+                </div>
+              </details>
+
+              <details class="bg-[var(--content)] border border-[var(--card-border)] rounded-xl overflow-hidden">
+                <summary><span>Skills (<code class="font-mono">.agents/skills/&lt;name&gt;/SKILL.md</code>) — Progressive Disclosure</span></summary>
+                <div class="p-4 text-xs text-[var(--muted-foreground)] space-y-2">
+                  <p>Only a skill's name and description are injected initially to keep the context window clean. When a task matches, the agent reads the full <code class="font-mono">SKILL.md</code> plus any helper <code class="font-mono">scripts/</code> or <code class="font-mono">references/</code>.</p>
+                </div>
+              </details>
+
+              <details class="bg-[var(--content)] border border-[var(--card-border)] rounded-xl overflow-hidden">
+                <summary><span>Plugins, Hooks &amp; Global vs. Workspace MCP Config</span></summary>
+                <div class="p-4 text-xs text-[var(--muted-foreground)] space-y-2">
+                  <p><strong>Priority order (highest to lowest):</strong> Workspace (<code class="font-mono">.agents/</code>) &rarr; Declared <code class="font-mono">skills.json</code>/<code class="font-mono">plugins.json</code> &rarr; Global (<code class="font-mono">~/.gemini/config/</code>) &rarr; Built-in customizations.</p>
+                  <p>MCP servers live in <code class="font-mono">~/.gemini/config/mcp_config.json</code> (global) or inside a plugin's <code class="font-mono">mcp_config.json</code>, supporting local <strong>Stdio</strong> commands and remote <strong>Streamable HTTP</strong> endpoints.</p>
+                </div>
+              </details>
+            </section>
+
+          </div>
+        </div>
+
+        <!-- ================================================================ -->
+        <!-- TAB 4: GEMINI NOTEBOOK & OFFICIAL MCP                            -->
+        <!-- ================================================================ -->
+        <div role="tabpanel" id="panel-notebook" aria-labelledby="tab-notebook" hidden="until-found">
+          <div class="panel-body p-4 sm:p-6 space-y-6">
+
+            <!-- Official MCP Simulator -->
+            <section class="space-y-3" aria-labelledby="mcp-sim-heading">
+              <div>
+                <h2 id="mcp-sim-heading" class="text-lg font-semibold">Interactive Gemini Notebook MCP Simulator</h2>
+                <p class="text-xs text-[var(--muted-foreground)]">
+                  Test the 8 official Public Preview tools exposed by <code class="font-mono">https://notebook.googleapis.com/mcp</code> against your <code class="font-mono">budget-app-489603</code> setup.
+                </p>
+              </div>
+
+              <div class="flex flex-wrap gap-1.5" id="mcp-tool-pills">
+                <!-- Populated by JS -->
+              </div>
+
+              <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                <div class="bg-[var(--content)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs font-semibold text-[var(--foreground)]">JSON-RPC Request &amp; Arguments</span>
+                    <span id="mcp-tool-mode" class="text-xs font-mono px-2 py-0.5 rounded bg-[var(--card)] border border-[var(--border)]"></span>
+                  </div>
+                  <p id="mcp-tool-desc" class="text-xs text-[var(--muted-foreground)]"></p>
+                  <label class="block text-xs text-[var(--muted-foreground)] space-y-1">
+                    <span>Arguments (JSON)</span>
+                    <textarea
+                      id="mcp-args-input"
+                      rows="6"
+                      class="w-full font-mono text-xs p-2.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-[var(--code-foreground)]"
+                    ></textarea>
+                  </label>
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="text-xs text-[var(--muted-foreground)] font-mono">Header: x-goog-user-project: budget-app-489603</span>
+                    <button
+                      type="button"
+                      id="run-mcp-sim-btn"
+                      class="text-xs px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-medium cursor-pointer hover:opacity-90"
+                    >
+                      Simulate JSON-RPC Call
+                    </button>
+                  </div>
+                </div>
+
+                <div class="bg-[var(--content)] border border-[var(--border)] rounded-xl overflow-hidden flex flex-col">
+                  <div class="px-4 py-2.5 border-b border-[var(--card-border)] bg-[var(--sidebar)] flex items-center justify-between gap-2">
+                    <span class="text-xs font-semibold">Simulated MCP Response</span>
+                    <span id="mcp-status-tag" class="text-xs font-mono text-[var(--success)]">200 OK · Streamable HTTP</span>
+                  </div>
+                  <pre class="p-4 text-xs font-mono overflow-x-auto text-[var(--code-foreground)] flex-1"><code id="mcp-sim-output"></code></pre>
+                </div>
+              </div>
+            </section>
+
+            <!-- Boundary Comparison -->
+            <section class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-[var(--card-border)]" aria-label="Official MCP vs Web UI capabilities">
+              <div class="bg-[var(--content)] border border-[var(--border)] rounded-xl p-4 space-y-2">
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-[var(--success)]"></span>
+                  <h3 class="text-sm font-semibold">What Official MCP Does Well (Public Preview)</h3>
+                </div>
+                <ul class="list-disc pl-5 text-xs text-[var(--muted-foreground)] space-y-1.5">
+                  <li>Discover &amp; organize notebooks (<code class="font-mono">list_notebooks</code>, <code class="font-mono">get_notebook</code>, <code class="font-mono">create_notebook</code>, <code class="font-mono">update_notebook</code>).</li>
+                  <li>Programmatically ingest web URLs (<code class="font-mono">create_source</code>) or raw Markdown/text from Antigravity (<code class="font-mono">upload_source</code>).</li>
+                  <li>Inspect ingestion status (<code class="font-mono">ACTIVE</code>, <code class="font-mono">PROCESSING</code>, <code class="font-mono">FAILED</code>) via <code class="font-mono">list_sources</code> / <code class="font-mono">get_source</code>.</li>
+                </ul>
+              </div>
+
+              <div class="bg-[var(--content)] border border-[var(--border)] rounded-xl p-4 space-y-2">
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-[var(--warning)]"></span>
+                  <h3 class="text-sm font-semibold">What Still Lives in <code class="font-mono">notebook.google.com</code> UI</h3>
+                </div>
+                <ul class="list-disc pl-5 text-xs text-[var(--muted-foreground)] space-y-1.5">
+                  <li><strong>Direct Q&amp;A / Grounded Chat:</strong> No <code class="font-mono">ask</code> or <code class="font-mono">query</code> tool exists in the official Public Preview MCP server yet.</li>
+                  <li><strong>Inline Source Bodies:</strong> <code class="font-mono">get_source</code> returns metadata &amp; <code class="font-mono">originalUrl</code>, not the extracted body of chat or text notes.</li>
+                  <li><strong>Studio Outputs:</strong> Audio Overviews, Briefing Docs, Study Guides, and Mind Maps are generated in the web UI.</li>
+                </ul>
+              </div>
+            </section>
+
+            <!-- Your Verified Setup Architecture -->
+            <section class="space-y-3 pt-2 border-t border-[var(--card-border)]" aria-labelledby="setup-arch-heading">
+              <div>
+                <h2 id="setup-arch-heading" class="text-lg font-semibold">Your Local MCP Bridge Blueprint</h2>
+                <p class="text-xs text-[var(--muted-foreground)]">How Antigravity talks to Google's remote endpoint without storing raw tokens or breaking every 60 minutes.</p>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-xl p-3.5 space-y-1">
+                  <div class="font-semibold text-[var(--foreground)]">1. Antigravity MCP Config</div>
+                  <div class="font-mono text-[var(--muted-foreground)] break-all">~/.gemini/config/mcp_config.json</div>
+                  <p class="text-[var(--muted-foreground)] pt-1">Launches Python 3.13 stdio server with <code class="font-mono">GOOGLE_CLOUD_PROJECT</code> and <code class="font-mono">GCLOUD_CMD</code>.</p>
+                </div>
+                <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-xl p-3.5 space-y-1">
+                  <div class="font-semibold text-[var(--foreground)]">2. Auto-Refreshing Proxy</div>
+                  <div class="font-mono text-[var(--muted-foreground)] break-all">gemini_notebook_mcp_proxy.py</div>
+                  <p class="text-[var(--muted-foreground)] pt-1">Mints ADC tokens via custom Desktop OAuth client (fixing "This app is blocked"), caches 45m, retries on 401.</p>
+                </div>
+                <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-xl p-3.5 space-y-1">
+                  <div class="font-semibold text-[var(--foreground)]">3. Google Remote MCP</div>
+                  <div class="font-mono text-[var(--muted-foreground)] break-all">https://notebook.googleapis.com/mcp</div>
+                  <p class="text-[var(--muted-foreground)] pt-1">Requires personal Google account + <code class="font-mono">auth/notebook</code> scope + <code class="font-mono">x-goog-user-project</code> header.</p>
+                </div>
+              </div>
+
+              <div class="bg-[var(--content)] border border-[var(--border)] rounded-xl p-4 space-y-2 text-xs">
+                <div class="font-semibold text-[var(--foreground)]">Setup Checklist</div>
+                <div id="mcp-checklist" class="space-y-1.5">
+                  <!-- Interactive checklist populated by JS -->
+                </div>
+              </div>
+            </section>
+
+          </div>
+        </div>
+
+        <!-- ================================================================ -->
+        <!-- TAB 5: PLAYBOOKS & QUIZ                                          -->
+        <!-- ================================================================ -->
+        <div role="tabpanel" id="panel-workflows" aria-labelledby="tab-workflows" hidden="until-found">
+          <div class="panel-body p-4 sm:p-6 space-y-6">
+
+            <!-- End-to-End Playbook Stepper -->
+            <section class="space-y-3" aria-labelledby="playbook-heading">
+              <div>
+                <h2 id="playbook-heading" class="text-lg font-semibold">End-to-End Playbook Stepper</h2>
+                <p class="text-xs text-[var(--muted-foreground)]">Walk through 4-stage workflows combining Gemini Notebook, Antigravity, and Gemini 4.</p>
+              </div>
+
+              <div class="flex flex-wrap gap-2" id="playbook-selector">
+                <!-- Populated by JS -->
+              </div>
+
+              <div class="bg-[var(--content)] border border-[var(--border)] rounded-xl p-4 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <h3 id="playbook-title" class="text-sm font-semibold"></h3>
+                  <div class="flex items-center gap-1.5" id="playbook-step-pills"></div>
+                </div>
+
+                <div id="playbook-step-body" class="space-y-3"></div>
+
+                <div class="flex items-center justify-between pt-2 border-t border-[var(--card-border)]">
+                  <button type="button" id="playbook-prev" class="text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] cursor-pointer hover:bg-[var(--sidebar)]">
+                    &larr; Previous Step
+                  </button>
+                  <button type="button" id="playbook-next" class="text-xs px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-medium cursor-pointer hover:opacity-90">
+                    Next Step &rarr;
+                  </button>
+                </div>
+              </div>
+            </section>
+
+            <!-- Interactive Knowledge Check Quiz -->
+            <section class="space-y-3 pt-2 border-t border-[var(--card-border)]" aria-labelledby="quiz-heading">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h2 id="quiz-heading" class="text-lg font-semibold">Knowledge Check (6 Questions)</h2>
+                  <p class="text-xs text-[var(--muted-foreground)]">Verify your understanding of Gemini 4 SDKs, Antigravity orchestration, and Gemini Notebook MCP.</p>
+                </div>
+                <button type="button" id="retry-quiz-btn" class="text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] hover:bg-[var(--sidebar)] cursor-pointer">
+                  Retry Quiz
+                </button>
+              </div>
+
+              <div id="quiz-container" class="space-y-4">
+                <!-- Populated by JS -->
+              </div>
+            </section>
+
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Shared Module Footer Navigation -->
+      <footer class="px-4 sm:px-6 py-3.5 border-t border-[var(--border)] bg-[var(--sidebar)] flex flex-wrap items-center justify-between gap-3">
+        <button
+          type="button"
+          id="toggle-complete-btn"
+          class="text-xs px-3.5 py-2 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] font-medium cursor-pointer hover:bg-[var(--content)]"
+        >
+          Mark Module Complete
+        </button>
+
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            id="prev-module-btn"
+            class="text-xs px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] cursor-pointer hover:bg-[var(--content)]"
+          >
+            &larr; Previous
+          </button>
+          <button
+            type="button"
+            id="next-module-btn"
+            class="text-xs px-3.5 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-medium cursor-pointer hover:opacity-90"
+          >
+            Next Module &rarr;
+          </button>
+        </div>
+      </footer>
+    </div>
+
+  </div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = "gemini_agy_nb_tutorial_v1";
+      const MODULE_IDS = ["overview", "gemini", "antigravity", "notebook", "workflows"];
+
+      const state = loadState();
+
+      function defaultState() {
+        return {
+          activeTab: "overview",
+          completedModules: [],
+          pillar: "antigravity",
+          scenarioIdx: 0,
+          sourceFilter: "all",
+          modelFilter: "all",
+          sdkLang: "python",
+          sdkPattern: "quickstart",
+          surface: "app",
+          slashCmd: "/swarm",
+          mcpTool: "list_sources",
+          playbookIdx: 0,
+          playbookStep: 0,
+          checklist: [true, true, true, true, false],
+          quizAnswers: {}
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return defaultState();
+          return { ...defaultState(), ...JSON.parse(raw) };
+        } catch {
+          return defaultState();
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch {
+          // Ignore storage quota / privacy errors
+        }
+      }
+
+      // =========================================================================
+      // DATA
+      // =========================================================================
+      const PILLARS = {
+        notebook: {
+          title: "Gemini Notebook (Knowledge & Grounding)",
+          badge: "notebook.google.com + MCP",
+          summary: "Your persistent, citation-backed research workspace. Upload PDFs, web pages, YouTube videos, and Markdown notes, then ask grounded questions or push sources via MCP.",
+          bullets: [
+            "Best for synthesizing 20–50+ docs, Audio Overviews, and verified citations.",
+            "Official MCP (8 tools) lets agents create notebooks, add URLs/Markdown, and audit source states.",
+            "Pair with Antigravity so research findings feed straight into specs and code."
+          ]
+        },
+        antigravity: {
+          title: "Google Antigravity (Agentic Orchestrator)",
+          badge: "App · IDE · CLI · SDK",
+          summary: "AI-first development and knowledge-work platform. Plans multi-step tasks, edits files, runs terminal/browser checks, and coordinates parallel /swarm teams.",
+          bullets: [
+            "4 surfaces: Antigravity 2.0 desktop app, VS Code-based IDE, agy CLI, and Python SDK.",
+            "3-layer orchestration: Coordinator -> Subagents / /swarm Workers -> Skills, Rules, and MCP.",
+            "Uses progressive disclosure so rules and SKILL.md files only consume context when needed."
+          ]
+        },
+        gemini: {
+          title: "Gemini 4 & Interactions API (Engine)",
+          badge: "google-genai >= 3.5.0",
+          summary: "The reasoning, multimodal, and managed-agent backbone powering AI Studio, Vertex AI, and Antigravity — accessed cleanly through the unified Interactions API.",
+          bullets: [
+            "Frontier models: gemini-4-carbon (deep reasoning), gemini-4-neon (fast frontier), gemini-4-argon, gemini-4-hydrogen.",
+            "Built-in server-side state via previous_interaction_id, streaming, and Deep Research.",
+            "Supports Context Caching, Structured Outputs (response_format), and Decisions API."
+          ]
+        }
+      };
+
+      const SCENARIOS = [
+        {
+          label: "Learn a complex topic & build from it",
+          stack: ["Gemini Notebook", "Antigravity (/plan)", "Gemini 4 Neon"],
+          steps: "1. Collect URLs, YouTube talks, and PDFs in a Gemini Notebook and ask grounded Q&A in the UI. 2. Use Antigravity + MCP to inspect the sources and scaffold a project or tutorial with /plan."
+        },
+        {
+          label: "Ship a multi-file feature fast",
+          stack: ["Antigravity (/swarm)", "Workspaces: share", "Gemini 4 Carbon / Neon"],
+          steps: "1. Start in Antigravity with /plan or /grill-me to lock interfaces. 2. Spawn /swarm workers with workspace:'share' for parallel modules and a verifier worker for tests."
+        },
+        {
+          label: "Build an AI app or backend service",
+          stack: ["Google AI Studio", "Interactions API", "Context Caching"],
+          steps: "1. Prototype prompts & response_format schemas in AI Studio. 2. Export to google-genai (Python) or @google/genai (TS) using gemini-4-hydrogen or gemini-4-neon, adding context caching for large static prefixes."
+        },
+        {
+          label: "Automate recurring agent research",
+          stack: ["/schedule", "gemini-notebook MCP", "upload_source"],
+          steps: "1. Use /schedule in Antigravity to run a recurring task (or Deep Research). 2. Push synthesized Markdown reports straight into a shared Gemini Notebook via upload_source."
+        }
+      ];
+
+      const NOTEBOOK_SOURCES = [
+        { title: "Introducing Google Antigravity, a new era in AI-assisted software development", cat: "antigravity", url: "https://antigravity.google/blog/introducing-google-antigravity", kind: "Official Blog" },
+        { title: "Building with Google Antigravity", cat: "antigravity", url: "https://codelabs.developers.google.com/building-with-google-antigravity", kind: "Codelab" },
+        { title: "CLI commands - Google Antigravity", cat: "antigravity", url: "https://antigravity.google/docs/cli/reference/", kind: "Docs" },
+        { title: "Google Antigravity for Knowledge Work", cat: "antigravity", url: "https://antigravity.google/blog/antigravity-for-knowledge-work/", kind: "Official Blog" },
+        { title: "Use Case: Why choose Google Antigravity for science", cat: "antigravity", url: "https://antigravity.google/use-cases/science/", kind: "Use Case" },
+        { title: "How autonomous agents are reshaping software engineering", cat: "antigravity", url: "https://blog.google/innovation-and-ai/technology/developers-tools/google-antigravity-varun-mohan/", kind: "Google Blog" },
+        { title: "Google Antigravity /swarm: How the Agent Teams Work", cat: "antigravity", url: "https://cellcog.ai/blog/google-antigravity-swarm/", kind: "Deep Dive" },
+        { title: "The Complete Antigravity (agy) Command Field Manual", cat: "antigravity", url: "https://celiovieira.com/blog/antigravity-agy-commands-complete-guide", kind: "Guide" },
+        { title: "Orchestrator Feature: 9 Major Slash Commands & 3-Layer Architecture", cat: "antigravity", url: "https://help.apiyi.com/en/google-antigravity-orchestrator-feature-guide-en.html", kind: "Architecture" },
+        { title: "Gemini 4 Neon + Antigravity: 8 Agent Workflows", cat: "antigravity", url: "https://blog.4sapi.com/blog/gemini-4-neon-antigravity-agent-workflows", kind: "Workflows" },
+        { title: "Google Antigravity's NEW /swarm Is INSANE!", cat: "video", url: "https://www.youtube.com/watch?v=N5f2SHYXj8g", kind: "YouTube" },
+        { title: "Getting Started with Google AI Studio: Features and API Keys", cat: "gemini", url: "https://book.st-hakky.com/en/data-science/gemini-ai-studio-introduction?book=gemini-workplace-productivity", kind: "AI Studio" },
+        { title: "Context caching - Gemini API | Google AI Studio", cat: "gemini", url: "https://ai.google.dev/gemini-api/docs/generate-content/caching?hl=en&utm_source=openai", kind: "Official Docs" },
+        { title: "Context caching overview | Google Cloud Documentation", cat: "gemini", url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/context-cache/context-cache-overview", kind: "Cloud Docs" },
+        { title: "Supervised Fine Tuning with Gemini (Colab)", cat: "tuning", url: "https://colab.research.google.com/github/GoogleCloudPlatform/generative-ai/blob/main/gemini/tuning/sft_gemini_summarization.ipynb", kind: "Colab" },
+        { title: "Vertex AI: Hyperparameter Tuning", cat: "tuning", url: "https://codelabs.developers.google.com/vertex_hyperparameter_tuning", kind: "Codelab" },
+        { title: "Tune Gemini models by using preference tuning", cat: "tuning", url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/tuning/preference-tuning/use", kind: "Cloud Docs" },
+        { title: "Antigravity Notebook Setup (Inline Gemini Chat)", cat: "antigravity", url: "", kind: "Inline Note" },
+        { title: "Maximizing Algorithmic Orchestration and Agentic Systems (Inline Markdown)", cat: "antigravity", url: "", kind: "Inline Note" }
+      ];
+
+      const MODELS = [
+        { id: "gemini-4-carbon", group: "reasoning", ctx: "1M tokens", desc: "Strongest frontier reasoning for sustained agentic coding, scientific proofs, and security audits." },
+        { id: "gemini-4-neon", group: "reasoning", ctx: "1M tokens", desc: "Frontier intelligence tuned for fast end-to-end task completion in Antigravity and APIs." },
+        { id: "gemini-4-argon", group: "reasoning", ctx: "1M tokens", desc: "Efficient frontier reasoning model for interactive coding, research, and fast production loops." },
+        { id: "gemini-4-hydrogen", group: "fast", ctx: "1M tokens", desc: "Default balanced workhorse for everyday multimodal and agentic tasks." },
+        { id: "gemini-3.5-flash-lite", group: "fast", ctx: "1M tokens", desc: "Lowest-cost, highest-throughput 3.5 model for lightweight classification and batch jobs." },
+        { id: "gemini-nano-banana-2.1", group: "media", ctx: "131k / 32k", desc: "High-efficiency image generation and conversational multi-reference editing (up to 14 refs)." },
+        { id: "gemini-omni-1.2-flash", group: "media", ctx: "Video 3s–15s", desc: "Generative video creation, editing, keyframe transitions, and up to 30s extensions." },
+        { id: "models/genie-4", group: "media", ctx: "Live 24fps", desc: "Real-time 16:9 interactive world simulation via interactions.connect() (v1beta, Paid tier)." },
+        { id: "gemini-decision-1", group: "agents", ctx: "262k / 0 out", desc: "Calibrated yes/no, choice, and rubric scoring via client.decisions.create (v1beta)." },
+        { id: "antigravity-preview-09-2026", group: "agents", ctx: "Sandboxed Linux", desc: "Managed Antigravity agent with Bash/Python/Node execution, files, and web access (v1beta)." },
+        { id: "deep-research-preview-04-2026", group: "agents", ctx: "Background", desc: "Autonomous multi-step web research agent (also deep-research-max-preview-04-2026, v1beta)." }
+      ];
+
+      const SDK_SNIPPETS = {
+        quickstart: {
+          title: "Quick Start (Single Turn)",
+          api: "v1 (GA)",
+          notes: "interactions.create() stores turns by default (store=True) and exposes interaction.output_text.",
+          python: `from google import genai\n\nclient = genai.Client()  # Reads GEMINI_API_KEY\n\ninteraction = client.interactions.create(\n    model="gemini-4-hydrogen",\n    input="Explain how Antigravity skills use progressive disclosure."\n)\nprint(interaction.output_text)`,
+          ts: `import { GoogleGenAI } from "@google/genai";\n\nconst client = new GoogleGenAI({}); // Reads GEMINI_API_KEY\n\nconst interaction = await client.interactions.create({\n  model: "gemini-4-hydrogen",\n  input: "Explain how Antigravity skills use progressive disclosure.",\n});\nconsole.log(interaction.output_text);`
+        },
+        stateful: {
+          title: "Stateful Multi-Turn Conversation",
+          api: "v1 (GA)",
+          notes: "Pass previous_interaction_id to continue server-side state. Note: tools and system_instruction are interaction-scoped, so re-specify them per turn.",
+          python: `from google import genai\n\nclient = genai.Client()\n\nturn1 = client.interactions.create(\n    model="gemini-4-argon",\n    input="We are designing a Gemini Notebook sync tool."\n)\n\nturn2 = client.interactions.create(\n    model="gemini-4-argon",\n    input="Which 3 MCP tools should it call first?",\n    previous_interaction_id=turn1.id\n)\nprint(turn2.output_text)`,
+          ts: `import { GoogleGenAI } from "@google/genai";\n\nconst client = new GoogleGenAI({});\n\nconst turn1 = await client.interactions.create({\n  model: "gemini-4-argon",\n  input: "We are designing a Gemini Notebook sync tool.",\n});\n\nconst turn2 = await client.interactions.create({\n  model: "gemini-4-argon",\n  input: "Which 3 MCP tools should it call first?",\n  previous_interaction_id: turn1.id,\n});\nconsole.log(turn2.output_text);`
+        },
+        streaming: {
+          title: "Streaming Events",
+          api: "v1 (GA)",
+          notes: "Streams follow: interaction.created -> (step.start -> step.delta(s) -> step.stop)+ -> interaction.completed.",
+          python: `from google import genai\n\nclient = genai.Client()\n\nfor event in client.interactions.create(\n    model="gemini-4-neon",\n    input="Draft a GEMINI.md rule file for TypeScript.",\n    stream=True,\n):\n    if event.event_type == "step.delta" and event.delta.type == "text":\n        print(event.delta.text, end="", flush=True)`,
+          ts: `import { GoogleGenAI } from "@google/genai";\n\nconst client = new GoogleGenAI({});\n\nconst stream = await client.interactions.create({\n  model: "gemini-4-neon",\n  input: "Draft a GEMINI.md rule file for TypeScript.",\n  stream: true,\n});\n\nfor await (const event of stream) {\n  if (event.event_type === "step.delta" && event.delta.type === "text") {\n    process.stdout.write(event.delta.text);\n  }\n}`
+        },
+        managed: {
+          title: "Managed Antigravity Agent",
+          api: "v1beta required",
+          notes: "Managed agents run inside a hosted sandboxed Linux container. Pass api_version='v1beta' and environment='remote'.",
+          python: `from google import genai\n\nclient = genai.Client(http_options={"api_version": "v1beta"})\n\ninteraction = client.interactions.create(\n    agent="antigravity-preview-09-2026",\n    agent_config={"type": "antigravity", "model": "gemini-4-neon"},\n    input="Write a script that fetches JSON and validates its schema.",\n    environment="remote",\n)\nprint(interaction.environment_id)\nprint(interaction.output_text)`,
+          ts: `import { GoogleGenAI } from "@google/genai";\n\nconst client = new GoogleGenAI({ apiVersion: "v1beta" });\n\nconst interaction = await client.interactions.create({\n  agent: "antigravity-preview-09-2026",\n  agent_config: { type: "antigravity", model: "gemini-4-neon" },\n  input: "Write a script that fetches JSON and validates its schema.",\n  environment: "remote",\n});\nconsole.log(interaction.environment_id);\nconsole.log(interaction.output_text);`
+        },
+        deepresearch: {
+          title: "Deep Research Background Task",
+          api: "v1beta + background=True",
+          notes: "Long-running research tasks run asynchronously via background=True and poll interactions.get(id) until completed.",
+          python: `import time\nfrom google import genai\n\nclient = genai.Client(http_options={"api_version": "v1beta"})\n\njob = client.interactions.create(\n    agent="deep-research-preview-04-2026",\n    input="Compare context caching and fine-tuning trade-offs.",\n    background=True,\n)\nwhile job.status not in ("completed", "failed"):\n    time.sleep(10)\n    job = client.interactions.get(job.id)\nprint(job.output_text)`,
+          ts: `import { GoogleGenAI } from "@google/genai";\n\nconst client = new GoogleGenAI({ apiVersion: "v1beta" });\n\nlet job = await client.interactions.create({\n  agent: "deep-research-preview-04-2026",\n  input: "Compare context caching and fine-tuning trade-offs.",\n  background: true,\n});\nwhile (!["completed", "failed", "cancelled"].includes(job.status)) {\n  await new Promise((r) => setTimeout(r, 10000));\n  job = await client.interactions.get(job.id);\n}\nconsole.log(job.output_text);`
+        }
+      };
+
+      const SURFACES = {
+        app: {
+          name: "Antigravity 2.0 (Desktop App)",
+          bestFor: "Parallel conversations, visual artifacts, /swarm orchestration, scheduled tasks, and knowledge work.",
+          highlights: [
+            "Left Sidebar: New Conversation, Projects, Scheduled Tasks, Skills & Customizations, Settings.",
+            "Chat Canvas: Type / for slash commands, @ to mention files/rules/MCP tools, or drop images/files.",
+            "Auxiliary Pane: Inspect Subagents, Background Tasks, HTML Artifacts, Files Changed, and Terminals."
+          ],
+          shortcut: "/ (Slash Commands) · @ (Context Mentions)"
+        },
+        ide: {
+          name: "Antigravity IDE (VS Code-based)",
+          bestFor: "In-editor coding with Tab autocomplete, Supercomplete diffs, inline edits, and visual diff overlays.",
+          highlights: [
+            "Passive (Tab): Autocomplete, Supercomplete multi-line diffs, Tab to Jump, and Tab to Import.",
+            "Instructive (Ctrl+I / Cmd+I): Highlight code for localized edits or generate net-new code at cursor.",
+            "Collaborative: Sidebar Chat + Agent Mode + Inline Code Lenses & Diagnostic Auto-Fix."
+          ],
+          shortcut: "Tab (Accept) · Ctrl+I / Cmd+I (Inline Command)"
+        },
+        cli: {
+          name: "Antigravity CLI (agy)",
+          bestFor: "Fast terminal-first agent loops, scripting, headless automation, and SSH workflows.",
+          highlights: [
+            "Launch with agy; run /help inside the TUI or agy --help for flags and subcommands.",
+            "Configured via ~/.gemini/antigravity-cli/settings.json and shares global MCP configs.",
+            "Supports subagents, slash commands, and quick exits via /exit or Ctrl+D twice."
+          ],
+          shortcut: "agy (Launch) · /help (TUI Commands)"
+        },
+        sdk: {
+          name: "Antigravity Python SDK",
+          bestFor: "Programmatic agent leasing, CI/CD pipelines, and custom orchestration backends.",
+          highlights: [
+            "Official repo: google-antigravity/antigravity-sdk-python.",
+            "Also available as a hosted Managed Agent (antigravity-preview-09-2026) in the Interactions API (v1beta).",
+            "Exposes custom tools, workspace policies, and remote sandboxed Linux execution."
+          ],
+          shortcut: "environment='remote' · api_version='v1beta'"
+        }
+      };
+
+      const SLASH_COMMANDS = [
+        { cmd: "/plan", tier: "Planning Layer", summary: "Produces a step-by-step plan and waits for review before editing files.", prompt: "/plan Refactor our auth middleware to support OAuth token refresh." },
+        { cmd: "/grill-me", tier: "Planning Layer", summary: "Runs an interactive interview to resolve edge cases and design choices up front.", prompt: "/grill-me Design the database schema for multi-tenant notebooks." },
+        { cmd: "/swarm", tier: "Multi-Agent Teams", summary: "Spawns named parallel worker agents on a shared board with inherit, share, or branch workspaces.", prompt: "/swarm Build frontend UI, API proxy, and integration tests in parallel." },
+        { cmd: "/teamwork", tier: "Multi-Agent Teams", summary: "Coordinates autonomous agent teams on larger multi-module projects.", prompt: "/teamwork Audit and modernize all 12 microservices." },
+        { cmd: "/goal", tier: "Sustained Execution", summary: "Keeps the agent iterating thoroughly until a long-running goal is fully verified.", prompt: "/goal Reach 100% passing unit tests across the payment module." },
+        { cmd: "/boost", tier: "Deep Reasoning", summary: "Applies multi-perspective analysis and rigorous verification for complex research or code.", prompt: "/boost Analyze race conditions in our WebSocket reconnect loop." },
+        { cmd: "/browser", tier: "UI & Web Automation", summary: "Delegates live Chrome DevTools browsing, clicking, and visual verification to the browser agent.", prompt: "/browser Open localhost:3000 and verify the checkout flow." },
+        { cmd: "/schedule", tier: "Automation", summary: "Creates one-shot timers or recurring cron jobs that run in the background.", prompt: "/schedule Every weekday at 9am summarize open PRs." },
+        { cmd: "/compact", tier: "Context Hygiene", summary: "Summarizes conversation history to free up context window space on long sessions.", prompt: "/compact" },
+        { cmd: "/learn", tier: "Memory & Skills", summary: "Persists a corrected workflow or complex setup into reusable rules or skills.", prompt: "/learn Save this Windows gcloud OAuth workaround as a skill." }
+      ];
+
+      const MCP_TOOLS = {
+        list_notebooks: {
+          mode: "Read-Only",
+          desc: "Lists all notebooks you own or collaborate on.",
+          args: { pageSize: 10 },
+          response: {
+            notebooks: [
+              {
+                name: "notebooks/ca483a6c-7582-446f-9820-638a74f9cf08",
+                displayName: "Gemini, Google Antigravity",
+                createTime: "2026-12-04T07:31:40.513548Z"
+              }
+            ]
+          }
+        },
+        get_notebook: {
+          mode: "Read-Only",
+          desc: "Fetches metadata for a specific notebook resource name.",
+          args: { name: "notebooks/ca483a6c-7582-446f-9820-638a74f9cf08" },
+          response: {
+            name: "notebooks/ca483a6c-7582-446f-9820-638a74f9cf08",
+            displayName: "Gemini, Google Antigravity",
+            createTime: "2026-12-04T07:31:40.513548Z"
+          }
+        },
+        create_notebook: {
+          mode: "Write",
+          desc: "Creates a new persistent notebook knowledge base.",
+          args: { notebook: { displayName: "Antigravity Playbooks" } },
+          response: {
+            name: "notebooks/9d12e4b0-1122-4a88-9a00-123456789abc",
+            displayName: "Antigravity Playbooks",
+            createTime: "2026-12-04T08:30:00.000000Z"
+          }
+        },
+        update_notebook: {
+          mode: "Write",
+          desc: "Updates notebook fields such as displayName using updateMask.",
+          args: {
+            notebook: {
+              name: "notebooks/ca483a6c-7582-446f-9820-638a74f9cf08",
+              displayName: "Gemini, Google Antigravity & MCP"
+            },
+            updateMask: "display_name"
+          },
+          response: {
+            name: "notebooks/ca483a6c-7582-446f-9820-638a74f9cf08",
+            displayName: "Gemini, Google Antigravity & MCP"
+          }
+        },
+        list_sources: {
+          mode: "Read-Only",
+          desc: "Lists all sources attached to a notebook and their ingestion state (ACTIVE, PROCESSING, FAILED).",
+          args: { parent: "notebooks/ca483a6c-7582-446f-9820-638a74f9cf08", pageSize: 50 },
+          response: {
+            sources: [
+              {
+                name: "notebooks/ca483a6c-7582-446f-9820-638a74f9cf08/sources/81bfa166-8370-4e50-a631-4fa896dff2f0",
+                displayName: "Building with Google Antigravity - Codelabs",
+                mimeType: "text/html",
+                state: "ACTIVE",
+                originalUrl: "https://codelabs.developers.google.com/building-with-google-antigravity"
+              },
+              {
+                name: "notebooks/ca483a6c-7582-446f-9820-638a74f9cf08/sources/b2099de7-91cf-46fe-8eba-cf16eba8631e",
+                displayName: "Maximizing Algorithmic Orchestration and Agentic Systems",
+                mimeType: "text/markdown",
+                state: "ACTIVE"
+              }
+            ]
+          }
+        },
+        get_source: {
+          mode: "Read-Only",
+          desc: "Retrieves metadata, originalUrl, MIME type, and error status for one source.",
+          args: { name: "notebooks/ca483a6c-7582-446f-9820-638a74f9cf08/sources/4ff98c91-986b-46ce-8cba-26180c6f4dba" },
+          response: {
+            name: "notebooks/ca483a6c-7582-446f-9820-638a74f9cf08/sources/4ff98c91-986b-46ce-8cba-26180c6f4dba",
+            displayName: "Google Antigravity /swarm: How the Agent Teams Work - CellCog",
+            mimeType: "text/html",
+            state: "ACTIVE",
+            originalUrl: "https://cellcog.ai/blog/google-antigravity-swarm/"
+          }
+        },
+        create_source: {
+          mode: "Write",
+          desc: "Adds a web page or plain-text source to an existing notebook.",
+          args: {
+            parent: "notebooks/ca483a6c-7582-446f-9820-638a74f9cf08",
+            source: {
+              displayName: "Antigravity Docs - Skills",
+              webContent: { url: "https://antigravity.google/docs/skills" }
+            }
+          },
+          response: {
+            name: "notebooks/ca483a6c-7582-446f-9820-638a74f9cf08/sources/new-source-001",
+            state: "PROCESSING"
+          }
+        },
+        upload_source: {
+          mode: "Write",
+          desc: "Uploads raw text or Markdown content directly (great workaround for gated URLs!).",
+          args: {
+            parent: "notebooks/ca483a6c-7582-446f-9820-638a74f9cf08",
+            displayName: "Local Architecture Summary",
+            mimeType: "text/markdown",
+            content: "# Architecture Notes\nCaptured directly from Antigravity session."
+          },
+          response: {
+            name: "notebooks/ca483a6c-7582-446f-9820-638a74f9cf08/sources/new-md-002",
+            state: "ACTIVE"
+          }
+        }
+      };
+
+      const CHECKLIST_ITEMS = [
+        "Installed Google Cloud SDK (gcloud) & enabled notebook.googleapis.com on budget-app-489603",
+        "Created Desktop OAuth client (notebook_oauth_client.json) & authenticated ADC with auth/notebook scope",
+        "Created auto-refreshing proxy at ~/.gemini/config/scripts/gemini_notebook_mcp_proxy.py",
+        "Registered gemini-notebook in ~/.gemini/config/mcp_config.json & verified tools/list",
+        "Reloaded MCP servers in Antigravity UI: Additional Options (...) > MCP Servers"
+      ];
+
+      const PLAYBOOKS = [
+        {
+          name: "Research -> Spec -> Build",
+          steps: [
+            { title: "1. Curate Sources in Gemini Notebook", tool: "Gemini Notebook / MCP", detail: "Gather docs, blog posts, and YouTube talks into one notebook. Use upload_source for private Markdown notes or unreachable URLs.", prompt: "Use gemini-notebook create_source to add https://antigravity.google/docs/skills to my notebook." },
+            { title: "2. Synthesize & Q&A in Notebook UI", tool: "notebook.google.com", detail: "Ask grounded questions in the Notebook chat or generate an Audio Overview to surface contradictions and key patterns.", prompt: "Across all active sources, what are the 3 layers of Antigravity orchestration and when should I use /swarm?" },
+            { title: "3. Lock Design with /grill-me & /plan", tool: "Antigravity", detail: "Paste your Notebook synthesis into Antigravity and run /grill-me or /plan before writing a single line of code.", prompt: "/plan Build a CLI sync utility based on these architecture constraints..." },
+            { title: "4. Build & Verify", tool: "Antigravity + Gemini 4", detail: "Execute the plan in Antigravity IDE/App, verify with tests or /browser, and optionally upload the final README back to your Notebook.", prompt: "Run unit tests and upload docs/ARCHITECTURE.md to my Gemini Notebook via upload_source." }
+          ]
+        },
+        {
+          name: "Multi-Agent /swarm Refactor",
+          steps: [
+            { title: "1. Define Clear Slice Ownership", tool: "Antigravity /plan", detail: "Split the refactor into independent modules so workers never collide on the same files.", prompt: "/plan Split our API migration into 3 independent modules + 1 verifier." },
+            { title: "2. Spawn Workers with workspace:'share'", tool: "Antigravity /swarm", detail: "Authors editing code at the same time get share workspaces (git worktree style); readers/verifiers stay on inherit.", prompt: "/swarm Migrate auth, billing, and webhooks in parallel using workspace share, plus a verifier." },
+            { title: "3. Monitor & Review Board", tool: "Swarm Overview", detail: "Track worker states (working, waiting, stopped) and review diffs before merging changes back.", prompt: "Check swarm status and summarize what each worker changed." },
+            { title: "4. Land Work & Clean Up", tool: "Antigravity Coordinator", detail: "Merge worker branches into your workspace, run the full test suite, and kill finished workers.", prompt: "Merge all verified worker branches and run the full test suite." }
+          ]
+        },
+        {
+          name: "Prototype in AI Studio -> Production SDK",
+          steps: [
+            { title: "1. Rapid Prompting in AI Studio", tool: "Google AI Studio", detail: "Iterate on system instructions, test Gemini 4 Hydrogen/Neon, and validate response_format JSON schemas.", prompt: "Test extraction schema with gemini-4-hydrogen in AI Studio." },
+            { title: "2. Export Modern Interactions API", tool: "google-genai >= 3.5.0", detail: "Use client.interactions.create() (never deprecated google-generativeai) and store GEMINI_API_KEY in env.", prompt: "client.interactions.create(model='gemini-4-neon', input=...)" },
+            { title: "3. Add Context Caching for Scale", tool: "Context Cache", detail: "Cache large static manuals or codebases so repeated queries skip re-processing those input tokens.", prompt: "Pin our 200k-token API specification in a context cache." },
+            { title: "4. Evaluate with Decisions API", tool: "gemini-decision-1", detail: "Use client.decisions.create() (v1beta) for deterministic pass/fail rubric scoring in CI.", prompt: "Score outputs on clarity and schema adherence using gemini-decision-1." }
+          ]
+        }
+      ];
+
+      const QUIZ_QUESTIONS = [
+        {
+          q: "Which Python SDK and method should you use for new Gemini API code today?",
+          options: [
+            "google-generativeai with model.generate_content()",
+            "google-genai (>= 3.5.0) with client.interactions.create()",
+            "google-genai with gemini-1.5-pro only"
+          ],
+          answer: 1,
+          explain: "google-generativeai and gemini-1.5/2.0/2.5 models are deprecated. Use google-genai >= 3.5.0 with client.interactions.create() and Gemini 4 models."
+        },
+        {
+          q: "Why did default `gcloud auth application-default login` show 'This app is blocked' for the notebook scope?",
+          options: [
+            "Google blocks its built-in gcloud CLI OAuth client from requesting sensitive scopes like auth/notebook",
+            "Gemini Notebook only works on Linux machines",
+            "MCP servers cannot use OAuth tokens"
+          ],
+          answer: 0,
+          explain: "Creating a Desktop OAuth client ID in your own GCP project and passing --client-id-file resolves the block."
+        },
+        {
+          q: "What is a key limitation of Google's official Gemini Notebook MCP server (`notebook.googleapis.com/mcp`) in Public Preview?",
+          options: [
+            "It cannot list notebooks",
+            "It supports CRUD/source ingestion, but has no ask/query tool for Q&A or inline source body retrieval",
+            "It only supports YouTube sources"
+          ],
+          answer: 1,
+          explain: "Official MCP provides 8 notebook/source management tools; grounded Q&A chat and Audio Overviews still happen in the notebook.google.com UI."
+        },
+        {
+          q: "When running parallel code-editing workers in Antigravity `/swarm`, which workspace mode prevents edit collisions?",
+          options: [
+            "inherit for every writer",
+            "share (gives each writer its own working copy/worktree)",
+            "readonly"
+          ],
+          answer: 1,
+          explain: "Authors editing simultaneously use workspace:'share' (or 'branch'), while readers and verifiers keep the default 'inherit'."
+        },
+        {
+          q: "How does Antigravity avoid blowing up the context window when you install many Skills?",
+          options: [
+            "It deletes unused skills from disk",
+            "Progressive disclosure: only skill names and descriptions load initially; SKILL.md loads on demand",
+            "It requires restarting the OS before each skill"
+          ],
+          answer: 1,
+          explain: "Progressive disclosure keeps context lean by injecting only metadata until a skill is actually activated."
+        },
+        {
+          q: "If a web URL fails to ingest in Gemini Notebook (`FAILED: The source is unreachable`), what MCP tool works around it?",
+          options: [
+            "upload_source with mimeType: 'text/markdown' or 'text/plain'",
+            "update_notebook with a new project ID",
+            "get_notebook with force=true"
+          ],
+          answer: 0,
+          explain: "upload_source sends raw Markdown or plain text directly to your notebook, bypassing paywalls or bot-blocked URLs."
+        }
+      ];
+
+      // =========================================================================
+      // TABS + FIND-IN-PAGE (beforematch) + SCROLL FADE FALLBACK
+      // =========================================================================
+      const tablist = document.getElementById("main-tablist");
+      const tabs = Array.from(tablist.querySelectorAll('[role="tab"]'));
+      const panels = Array.from(document.querySelectorAll('[role="tabpanel"]'));
+
+      function selectTab(tabId, { focusTab = false } = {}) {
+        state.activeTab = tabId;
+        saveState();
+
+        const targetTabId = `tab-${tabId}`;
+        const targetPanelId = `panel-${tabId}`;
+
+        tabs.forEach((tab) => {
+          const isSelected = tab.id === targetTabId;
+          tab.setAttribute("aria-selected", isSelected ? "true" : "false");
+          tab.toggleAttribute("focusgroupstart", isSelected);
+          if (!Object.hasOwn(HTMLElement.prototype, "focusGroup")) {
+            tab.tabIndex = isSelected ? 0 : -1;
+          }
+          if (isSelected) {
+            try {
+              tab.scrollIntoView({ block: "nearest", inline: "nearest", container: "nearest" });
+            } catch {
+              tab.scrollIntoView({ block: "nearest", inline: "nearest" });
+            }
+            if (focusTab) tab.focus();
+          }
+        });
+
+        panels.forEach((panel) => {
+          const isMatch = panel.id === targetPanelId;
+          if (isMatch) {
+            panel.removeAttribute("hidden");
+            panel.tabIndex = 0;
+          } else {
+            panel.setAttribute("hidden", "until-found");
+            panel.removeAttribute("tabindex");
+          }
+        });
+
+        renderFooter();
+      }
+
+      tabs.forEach((tab, idx) => {
+        tab.addEventListener("click", () => {
+          selectTab(tab.id.replace("tab-", ""));
+        });
+
+        tab.addEventListener("keydown", (e) => {
+          if (Object.hasOwn(HTMLElement.prototype, "focusGroup")) return;
+          let nextIdx = null;
+          if (e.key === "ArrowRight") nextIdx = (idx + 1) % tabs.length;
+          else if (e.key === "ArrowLeft") nextIdx = (idx - 1 + tabs.length) % tabs.length;
+          else if (e.key === "Home") nextIdx = 0;
+          else if (e.key === "End") nextIdx = tabs.length - 1;
+          if (nextIdx !== null) {
+            e.preventDefault();
+            selectTab(tabs[nextIdx].id.replace("tab-", ""), { focusTab: true });
+          }
+        });
+      });
+
+      panels.forEach((panel) => {
+        panel.addEventListener("beforematch", () => {
+          selectTab(panel.id.replace("panel-", ""));
+        });
+      });
+
+      // Edge-fade fallback when scroll-driven animations are unsupported
+      if (!CSS.supports("animation-timeline", "scroll()")) {
+        const firstTab = tabs[0];
+        const lastTab = tabs[tabs.length - 1];
+        if (firstTab && lastTab) {
+          const observer = new IntersectionObserver(
+            (entries) => {
+              for (const { target, intersectionRatio } of entries) {
+                tablist.classList.toggle(
+                  target === firstTab ? "more-start" : "more-end",
+                  intersectionRatio < 1
+                );
+              }
+            },
+            { root: tablist, threshold: 1, rootMargin: "1px" }
+          );
+          observer.observe(firstTab);
+          observer.observe(lastTab);
+        }
+      }
+
+      // =========================================================================
+      // ACCORDION INVOKER + FALLBACK + SYNC
+      // =========================================================================
+      function toggleAccordionAll(accordion, expand) {
+        for (const details of accordion.querySelectorAll(":scope > details")) {
+          details.open = expand;
+        }
+      }
+
+      document.addEventListener(
+        "command",
+        (event) => {
+          if (event.command !== "--toggle-all") return;
+          const expand = event.source.getAttribute("aria-expanded") !== "true";
+          toggleAccordionAll(event.target, expand);
+        },
+        { capture: true }
+      );
+
+      if (!Object.hasOwn(HTMLButtonElement.prototype, "commandForElement")) {
+        document.addEventListener("click", (event) => {
+          const btn = event.target.closest('button[command="--toggle-all"]');
+          if (!btn) return;
+          const target = document.getElementById(btn.getAttribute("commandfor"));
+          if (!target) return;
+          const expand = btn.getAttribute("aria-expanded") !== "true";
+          toggleAccordionAll(target, expand);
+        });
+      }
+
+      document.addEventListener(
+        "toggle",
+        (event) => {
+          if (!event.target.matches(".accordion > details")) return;
+          const accordion = event.target.parentElement;
+          const button = accordion.querySelector(':scope > div > [command="--toggle-all"], :scope > [command="--toggle-all"]');
+          if (!button) return;
+          const items = accordion.querySelectorAll(":scope > details");
+          button.setAttribute(
+            "aria-expanded",
+            String(Array.prototype.every.call(items, (d) => d.open))
+          );
+        },
+        { capture: true }
+      );
+
+      // =========================================================================
+      // RENDERERS
+      // =========================================================================
+      function renderProgress() {
+        const doneCount = state.completedModules.length;
+        const pct = Math.round((doneCount / MODULE_IDS.length) * 100);
+        document.getElementById("progress-bar").style.width = `${pct}%`;
+        document.getElementById("progress-badge").textContent = `${doneCount} / ${MODULE_IDS.length} Modules`;
+
+        const correctCount = QUIZ_QUESTIONS.filter((item, i) => state.quizAnswers[i] === item.answer).length;
+        document.getElementById("quiz-badge").textContent = `Quiz: ${correctCount} / ${QUIZ_QUESTIONS.length}`;
+
+        document.getElementById("progress-caption").textContent =
+          doneCount === MODULE_IDS.length
+            ? "All 5 modules completed — great work!"
+            : `${pct}% complete · Explore modules and mark each one done.`;
+      }
+
+      function renderFooter() {
+        const idx = MODULE_IDS.indexOf(state.activeTab);
+        const isDone = state.completedModules.includes(state.activeTab);
+
+        const toggleBtn = document.getElementById("toggle-complete-btn");
+        toggleBtn.textContent = isDone ? "Completed ✓ (Click to Undo)" : "Mark Module Complete";
+        toggleBtn.className = isDone
+          ? "text-xs px-3.5 py-2 rounded-lg border border-[var(--success)] bg-[var(--content)] text-[var(--success)] font-semibold cursor-pointer"
+          : "text-xs px-3.5 py-2 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] font-medium cursor-pointer hover:bg-[var(--content)]";
+
+        const prevBtn = document.getElementById("prev-module-btn");
+        const nextBtn = document.getElementById("next-module-btn");
+        prevBtn.disabled = idx <= 0;
+        prevBtn.classList.toggle("opacity-40", idx <= 0);
+        nextBtn.textContent = idx === MODULE_IDS.length - 1 ? "Back to Overview" : "Next Module \u2192";
+      }
+
+      function renderPillar() {
+        const p = PILLARS[state.pillar];
+        document.querySelectorAll(".pillar-node").forEach((node) => {
+          const active = node.dataset.pillar === state.pillar;
+          node.style.opacity = active ? "1" : "0.68";
+        });
+
+        document.getElementById("pillar-inspector").innerHTML = `
+          <div class="space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-base font-semibold text-[var(--foreground)]">${p.title}</h3>
+              <span class="text-xs font-mono px-2 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] text-[var(--primary)]">${p.badge}</span>
+            </div>
+            <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${p.summary}</p>
+            <ul class="list-disc pl-4 space-y-1.5 text-xs text-[var(--foreground)]">
+              ${p.bullets.map((b) => `<li>${b}</li>`).join("")}
+            </ul>
+          </div>
+          <div class="pt-2 border-t border-[var(--card-border)] flex flex-wrap gap-2">
+            ${Object.keys(PILLARS)
+              .map(
+                (key) => `
+              <button type="button" data-pick-pillar="${key}" class="text-xs px-2.5 py-1 rounded-md border cursor-pointer ${
+                  key === state.pillar
+                    ? "bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)] font-medium"
+                    : "bg-[var(--card)] text-[var(--muted-foreground)] border-[var(--border)] hover:text-[var(--foreground)]"
+                }">${key === "notebook" ? "Notebook" : key === "antigravity" ? "Antigravity" : "Gemini API"}</button>
+            `
+              )
+              .join("")}
+          </div>
+        `;
+
+        document.querySelectorAll("[data-pick-pillar]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.pillar = btn.dataset.pickPillar;
+            saveState();
+            renderPillar();
+          });
+        });
+      }
+
+      function renderScenarios() {
+        const btnWrap = document.getElementById("scenario-buttons");
+        btnWrap.innerHTML = SCENARIOS.map(
+          (s, i) => `
+          <button type="button" data-scenario="${i}" class="text-xs px-3 py-1.5 rounded-lg border cursor-pointer transition-colors ${
+            i === state.scenarioIdx
+              ? "bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)] font-medium"
+              : "bg-[var(--content)] text-[var(--foreground)] border-[var(--border)] hover:bg-[var(--sidebar)]"
+          }">${s.label}</button>
+        `
+        ).join("");
+
+        btnWrap.querySelectorAll("button").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.scenarioIdx = Number(btn.dataset.scenario);
+            saveState();
+            renderScenarios();
+          });
+        });
+
+        const current = SCENARIOS[state.scenarioIdx];
+        document.getElementById("scenario-output").innerHTML = `
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-semibold text-[var(--foreground)]">Recommended Stack:</span>
+            ${current.stack
+              .map(
+                (item) =>
+                  `<span class="text-xs font-mono px-2 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] text-[var(--accent)]">${item}</span>`
+              )
+              .join("")}
+          </div>
+          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${current.steps}</p>
+        `;
+      }
+
+      function renderSources() {
+        const cats = [
+          { id: "all", label: "All Curated (19)" },
+          { id: "antigravity", label: "Antigravity & /swarm" },
+          { id: "gemini", label: "Gemini & Caching" },
+          { id: "tuning", label: "Fine-Tuning" },
+          { id: "video", label: "Video" }
+        ];
+
+        const filtersEl = document.getElementById("source-filters");
+        filtersEl.innerHTML = cats
+          .map(
+            (c) => `
+          <button type="button" data-src-cat="${c.id}" class="text-xs px-2.5 py-1 rounded-full border cursor-pointer ${
+              c.id === state.sourceFilter
+                ? "bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)] font-medium"
+                : "bg-[var(--content)] text-[var(--muted-foreground)] border-[var(--border)] hover:text-[var(--foreground)]"
+            }">${c.label}</button>
+        `
+          )
+          .join("");
+
+        filtersEl.querySelectorAll("button").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.sourceFilter = btn.dataset.srcCat;
+            saveState();
+            renderSources();
+          });
+        });
+
+        const list =
+          state.sourceFilter === "all"
+            ? NOTEBOOK_SOURCES
+            : NOTEBOOK_SOURCES.filter((s) => s.cat === state.sourceFilter);
+
+        document.getElementById("sources-count").textContent = `Showing ${list.length} sources`;
+        document.getElementById("sources-grid").innerHTML = list
+          .map(
+            (s) => `
+          <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-xl p-3 flex flex-col justify-between gap-2">
+            <div class="flex items-start justify-between gap-2">
+              <div class="text-xs font-medium text-[var(--foreground)] leading-snug">${s.title}</div>
+              <span class="shrink-0 text-xs px-2 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)]">${s.kind}</span>
+            </div>
+            <div class="text-xs">
+              ${
+                s.url
+                  ? `<a href="${s.url}" target="_blank" rel="noopener noreferrer" class="text-[var(--link)] hover:underline break-all">${s.url}</a>`
+                  : `<span class="text-[var(--muted-foreground)] italic">Inline notebook source (body visible in notebook.google.com UI)</span>`
+              }
+            </div>
+          </div>
+        `
+          )
+          .join("");
+      }
+
+      function renderModels() {
+        const groups = [
+          { id: "all", label: "All" },
+          { id: "reasoning", label: "Reasoning & Coding" },
+          { id: "fast", label: "Fast & Balanced" },
+          { id: "media", label: "Media & Genie 4" },
+          { id: "agents", label: "Agents & Decisions" }
+        ];
+
+        const filtersEl = document.getElementById("model-filters");
+        filtersEl.innerHTML = groups
+          .map(
+            (g) => `
+          <button type="button" data-model-group="${g.id}" class="text-xs px-2.5 py-1 rounded-full border cursor-pointer ${
+              g.id === state.modelFilter
+                ? "bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)] font-medium"
+                : "bg-[var(--content)] text-[var(--muted-foreground)] border-[var(--border)] hover:text-[var(--foreground)]"
+            }">${g.label}</button>
+        `
+          )
+          .join("");
+
+        filtersEl.querySelectorAll("button").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.modelFilter = btn.dataset.modelGroup;
+            saveState();
+            renderModels();
+          });
+        });
+
+        const visible =
+          state.modelFilter === "all"
+            ? MODELS
+            : MODELS.filter((m) => m.group === state.modelFilter);
+
+        document.getElementById("models-grid").innerHTML = visible
+          .map(
+            (m) => `
+          <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-xl p-3.5 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <code class="text-xs font-mono font-semibold text-[var(--primary)] break-all">${m.id}</code>
+              <span class="text-xs font-mono text-[var(--muted-foreground)] shrink-0">${m.ctx}</span>
+            </div>
+            <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${m.desc}</p>
+          </div>
+        `
+          )
+          .join("");
+      }
+
+      function renderSdkPlayground() {
+        document.querySelectorAll(".sdk-lang-btn").forEach((btn) => {
+          const active = btn.dataset.lang === state.sdkLang;
+          btn.className = `sdk-lang-btn text-xs px-3 py-1.5 rounded-md font-medium cursor-pointer ${
+            active
+              ? "bg-[var(--primary)] text-[var(--primary-foreground)]"
+              : "text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
+          }`;
+        });
+
+        const pillsEl = document.getElementById("sdk-pattern-pills");
+        pillsEl.innerHTML = Object.entries(SDK_SNIPPETS)
+          .map(
+            ([id, item]) => `
+          <button type="button" data-sdk-pattern="${id}" class="text-xs px-3 py-1.5 rounded-lg border cursor-pointer ${
+              id === state.sdkPattern
+                ? "bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)] font-medium"
+                : "bg-[var(--content)] text-[var(--foreground)] border-[var(--border)] hover:bg-[var(--sidebar)]"
+            }">${item.title}</button>
+        `
+          )
+          .join("");
+
+        pillsEl.querySelectorAll("button").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.sdkPattern = btn.dataset.sdkPattern;
+            saveState();
+            renderSdkPlayground();
+          });
+        });
+
+        const snippet = SDK_SNIPPETS[state.sdkPattern];
+        document.getElementById("sdk-title").textContent = snippet.title;
+        document.getElementById("sdk-api-badge").textContent = snippet.api;
+        document.getElementById("sdk-code-block").textContent = snippet[state.sdkLang];
+        document.getElementById("sdk-notes").textContent = snippet.notes;
+      }
+
+      function renderSurfaces() {
+        const btnWrap = document.getElementById("surface-buttons");
+        btnWrap.innerHTML = Object.entries(SURFACES)
+          .map(
+            ([id, s]) => `
+          <button type="button" data-surface="${id}" class="text-xs px-3 py-2 rounded-lg border text-left cursor-pointer ${
+              id === state.surface
+                ? "bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)] font-semibold"
+                : "bg-[var(--content)] text-[var(--foreground)] border-[var(--border)] hover:bg-[var(--sidebar)]"
+            }">${s.name}</button>
+        `
+          )
+          .join("");
+
+        btnWrap.querySelectorAll("button").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.surface = btn.dataset.surface;
+            saveState();
+            renderSurfaces();
+          });
+        });
+
+        const s = SURFACES[state.surface];
+        document.getElementById("surface-detail").innerHTML = `
+          <div class="space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-sm font-semibold text-[var(--foreground)]">${s.name}</h3>
+              <span class="text-xs font-mono px-2 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)]">${s.shortcut}</span>
+            </div>
+            <p class="text-xs text-[var(--muted-foreground)]"><strong class="text-[var(--foreground)]">Best for:</strong> ${s.bestFor}</p>
+            <ul class="list-disc pl-5 space-y-1 text-xs text-[var(--foreground)]">
+              ${s.highlights.map((h) => `<li>${h}</li>`).join("")}
+            </ul>
+          </div>
+        `;
+      }
+
+      function renderSlashCommands() {
+        const query = document.getElementById("slash-search").value.trim().toLowerCase();
+        const filtered = SLASH_COMMANDS.filter(
+          (item) =>
+            item.cmd.toLowerCase().includes(query) ||
+            item.summary.toLowerCase().includes(query) ||
+            item.tier.toLowerCase().includes(query)
+        );
+
+        const listEl = document.getElementById("slash-list");
+        if (filtered.length === 0) {
+          listEl.innerHTML = `<div class="text-xs text-[var(--muted-foreground)] p-3 border border-[var(--card-border)] rounded-lg">No matching commands.</div>`;
+          return;
+        }
+
+        if (!filtered.some((item) => item.cmd === state.slashCmd)) {
+          state.slashCmd = filtered[0].cmd;
+        }
+
+        listEl.innerHTML = filtered
+          .map(
+            (item) => `
+          <button type="button" data-cmd="${item.cmd}" class="w-full text-left p-2.5 rounded-lg border cursor-pointer flex items-center justify-between gap-2 ${
+              item.cmd === state.slashCmd
+                ? "bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]"
+                : "bg-[var(--content)] text-[var(--foreground)] border-[var(--card-border)] hover:bg-[var(--sidebar)]"
+            }">
+            <span class="text-xs font-mono font-semibold">${item.cmd}</span>
+            <span class="text-xs opacity-80">${item.tier}</span>
+          </button>
+        `
+          )
+          .join("");
+
+        listEl.querySelectorAll("button").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.slashCmd = btn.dataset.cmd;
+            saveState();
+            renderSlashCommands();
+          });
+        });
+
+        const active = SLASH_COMMANDS.find((item) => item.cmd === state.slashCmd) || filtered[0];
+        document.getElementById("slash-detail").innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <code class="text-base font-mono font-bold text-[var(--primary)]">${active.cmd}</code>
+            <span class="text-xs px-2.5 py-0.5 rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)]">${active.tier}</span>
+          </div>
+          <p class="text-xs text-[var(--foreground)] leading-relaxed">${active.summary}</p>
+          <div class="space-y-1.5">
+            <div class="text-xs font-semibold text-[var(--muted-foreground)]">Example Prompt</div>
+            <div class="p-3 rounded-lg bg-[var(--card)] border border-[var(--border)] font-mono text-xs text-[var(--code-foreground)]">${active.prompt}</div>
+          </div>
+          <div class="p-3 rounded-lg bg-[var(--card)] border border-[var(--card-border)] text-xs text-[var(--muted-foreground)] space-y-1">
+            <div class="font-semibold text-[var(--foreground)]">/swarm Workspace Rule of Thumb</div>
+            <div><code class="font-mono">inherit</code> for readers &amp; verifiers · <code class="font-mono">share</code> for parallel writers · <code class="font-mono">branch</code> for isolated clones.</div>
+          </div>
+        `;
+      }
+
+      function renderMcpSimulator() {
+        const pillsEl = document.getElementById("mcp-tool-pills");
+        pillsEl.innerHTML = Object.keys(MCP_TOOLS)
+          .map(
+            (name) => `
+          <button type="button" data-mcp-tool="${name}" class="text-xs font-mono px-2.5 py-1.5 rounded-lg border cursor-pointer ${
+              name === state.mcpTool
+                ? "bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)] font-semibold"
+                : "bg-[var(--content)] text-[var(--foreground)] border-[var(--border)] hover:bg-[var(--sidebar)]"
+            }">${name}</button>
+        `
+          )
+          .join("");
+
+        pillsEl.querySelectorAll("button").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.mcpTool = btn.dataset.mcpTool;
+            saveState();
+            renderMcpSimulator();
+          });
+        });
+
+        const tool = MCP_TOOLS[state.mcpTool];
+        document.getElementById("mcp-tool-mode").textContent = tool.mode;
+        document.getElementById("mcp-tool-desc").textContent = tool.desc;
+        document.getElementById("mcp-args-input").value = JSON.stringify(tool.args, null, 2);
+        runMcpSimulation();
+      }
+
+      function runMcpSimulation() {
+        const raw = document.getElementById("mcp-args-input").value;
+        const statusTag = document.getElementById("mcp-status-tag");
+        const outEl = document.getElementById("mcp-sim-output");
+
+        let parsedArgs;
+        try {
+          parsedArgs = raw.trim() ? JSON.parse(raw) : {};
+        } catch (err) {
+          statusTag.textContent = "Invalid JSON Arguments";
+          statusTag.className = "text-xs font-mono text-[var(--error)]";
+          outEl.textContent = JSON.stringify(
+            { jsonrpc: "2.0", id: 1, error: { code: -32602, message: `Invalid JSON: ${err.message}` } },
+            null,
+            2
+          );
+          return;
+        }
+
+        const tool = MCP_TOOLS[state.mcpTool];
+        statusTag.textContent = "200 OK \u00b7 Streamable HTTP";
+        statusTag.className = "text-xs font-mono text-[var(--success)]";
+
+        const envelope = {
+          request: {
+            method: "POST",
+            url: "https://notebook.googleapis.com/mcp",
+            headers: {
+              Authorization: "Bearer <ADC_ACCESS_TOKEN_45M_CACHE>",
+              "x-goog-user-project": "budget-app-489603",
+              "MCP-Protocol-Version": "2025-03-26"
+            },
+            body: {
+              jsonrpc: "2.0",
+              id: 2,
+              method: "tools/call",
+              params: {
+                name: state.mcpTool,
+                arguments: parsedArgs
+              }
+            }
+          },
+          response: {
+            jsonrpc: "2.0",
+            id: 2,
+            result: {
+              structuredContent: tool.response
+            }
+          }
+        };
+        outEl.textContent = JSON.stringify(envelope, null, 2);
+      }
+
+      function renderChecklist() {
+        const container = document.getElementById("mcp-checklist");
+        container.innerHTML = CHECKLIST_ITEMS.map(
+          (label, i) => `
+          <label class="flex items-start gap-2.5 cursor-pointer text-xs text-[var(--foreground)]">
+            <input type="checkbox" data-chk="${i}" ${state.checklist[i] ? "checked" : ""} class="mt-0.5 accent-[var(--primary)]" />
+            <span class="${state.checklist[i] ? "line-through text-[var(--muted-foreground)]" : ""}">${label}</span>
+          </label>
+        `
+        ).join("");
+
+        container.querySelectorAll("input").forEach((box) => {
+          box.addEventListener("change", () => {
+            state.checklist[Number(box.dataset.chk)] = box.checked;
+            saveState();
+            renderChecklist();
+          });
+        });
+      }
+
+      function renderPlaybook() {
+        const selEl = document.getElementById("playbook-selector");
+        selEl.innerHTML = PLAYBOOKS.map(
+          (p, i) => `
+          <button type="button" data-pb="${i}" class="text-xs px-3 py-1.5 rounded-lg border cursor-pointer ${
+              i === state.playbookIdx
+                ? "bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)] font-medium"
+                : "bg-[var(--content)] text-[var(--foreground)] border-[var(--border)] hover:bg-[var(--sidebar)]"
+            }">${p.name}</button>
+        `
+        ).join("");
+
+        selEl.querySelectorAll("button").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.playbookIdx = Number(btn.dataset.pb);
+            state.playbookStep = 0;
+            saveState();
+            renderPlaybook();
+          });
+        });
+
+        const pb = PLAYBOOKS[state.playbookIdx];
+        const step = pb.steps[state.playbookStep];
+        document.getElementById("playbook-title").textContent = pb.name;
+
+        const pillsEl = document.getElementById("playbook-step-pills");
+        pillsEl.innerHTML = pb.steps
+          .map(
+            (_, idx) => `
+          <button type="button" data-pb-step="${idx}" class="text-xs font-mono px-2 py-0.5 rounded border cursor-pointer ${
+              idx === state.playbookStep
+                ? "bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]"
+                : "bg-[var(--card)] text-[var(--muted-foreground)] border-[var(--border)]"
+            }">Step ${idx + 1}</button>
+        `
+          )
+          .join("");
+
+        pillsEl.querySelectorAll("button").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.playbookStep = Number(btn.dataset.pbStep);
+            saveState();
+            renderPlaybook();
+          });
+        });
+
+        document.getElementById("playbook-step-body").innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="text-sm font-semibold text-[var(--foreground)]">${step.title}</div>
+            <span class="text-xs font-mono px-2 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] text-[var(--accent)]">${step.tool}</span>
+          </div>
+          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${step.detail}</p>
+          <div class="p-3 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs font-mono text-[var(--code-foreground)]">${step.prompt}</div>
+        `;
+
+        const prev = document.getElementById("playbook-prev");
+        const next = document.getElementById("playbook-next");
+        prev.disabled = state.playbookStep <= 0;
+        prev.classList.toggle("opacity-40", state.playbookStep <= 0);
+        next.disabled = state.playbookStep >= pb.steps.length - 1;
+        next.classList.toggle("opacity-40", state.playbookStep >= pb.steps.length - 1);
+      }
+
+      function renderQuiz() {
+        const container = document.getElementById("quiz-container");
+        container.innerHTML = QUIZ_QUESTIONS.map((item, qIdx) => {
+          const chosen = state.quizAnswers[qIdx];
+          const answered = chosen !== undefined;
+          return `
+            <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-xl p-4 space-y-2.5">
+              <div class="text-xs font-semibold text-[var(--foreground)]">${qIdx + 1}. ${item.q}</div>
+              <div class="space-y-1.5">
+                ${item.options
+                  .map((opt, optIdx) => {
+                    let cls = "bg-[var(--card)] border-[var(--border)] text-[var(--foreground)] hover:bg-[var(--sidebar)]";
+                    if (answered) {
+                      if (optIdx === item.answer) {
+                        cls = "bg-[var(--card)] border-[var(--success)] text-[var(--success)] font-semibold";
+                      } else if (optIdx === chosen) {
+                        cls = "bg-[var(--card)] border-[var(--error)] text-[var(--error)]";
+                      }
+                    }
+                    return `
+                      <button type="button" data-q="${qIdx}" data-opt="${optIdx}" class="w-full text-left text-xs px-3 py-2 rounded-lg border cursor-pointer transition-colors ${cls}">
+                        ${opt}
+                      </button>
+                    `;
+                  })
+                  .join("")}
+              </div>
+              ${
+                answered
+                  ? `<div class="text-xs p-2.5 rounded-lg bg-[var(--card)] border border-[var(--card-border)] text-[var(--muted-foreground)]">
+                      <strong class="${chosen === item.answer ? "text-[var(--success)]" : "text-[var(--error)]"}">${
+                      chosen === item.answer ? "Correct:" : "Not quite:"
+                    }</strong> ${item.explain}
+                    </div>`
+                  : ""
+              }
+            </div>
+          `;
+        }).join("");
+
+        container.querySelectorAll("button[data-q]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.quizAnswers[Number(btn.dataset.q)] = Number(btn.dataset.opt);
+            saveState();
+            renderQuiz();
+            renderProgress();
+          });
+        });
+      }
+
+      // =========================================================================
+      // EVENT WIRING
+      // =========================================================================
+      document.querySelectorAll(".pillar-node").forEach((node) => {
+        const activate = () => {
+          state.pillar = node.dataset.pillar;
+          saveState();
+          renderPillar();
+        };
+        node.addEventListener("click", activate);
+        node.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            activate();
+          }
+        });
+      });
+
+      document.querySelectorAll(".sdk-lang-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.sdkLang = btn.dataset.lang;
+          saveState();
+          renderSdkPlayground();
+        });
+      });
+
+      document.getElementById("copy-sdk-btn").addEventListener("click", async () => {
+        const code = document.getElementById("sdk-code-block").textContent;
+        const btn = document.getElementById("copy-sdk-btn");
+        try {
+          await navigator.clipboard.writeText(code);
+          btn.textContent = "Copied!";
+          setTimeout(() => {
+            btn.textContent = "Copy Code";
+          }, 1400);
+        } catch {
+          btn.textContent = "Select & Copy";
+        }
+      });
+
+      document.getElementById("slash-search").addEventListener("input", renderSlashCommands);
+      document.getElementById("run-mcp-sim-btn").addEventListener("click", runMcpSimulation);
+
+      document.getElementById("playbook-prev").addEventListener("click", () => {
+        if (state.playbookStep > 0) {
+          state.playbookStep -= 1;
+          saveState();
+          renderPlaybook();
+        }
+      });
+
+      document.getElementById("playbook-next").addEventListener("click", () => {
+        const max = PLAYBOOKS[state.playbookIdx].steps.length - 1;
+        if (state.playbookStep < max) {
+          state.playbookStep += 1;
+          saveState();
+          renderPlaybook();
+        }
+      });
+
+      document.getElementById("retry-quiz-btn").addEventListener("click", () => {
+        state.quizAnswers = {};
+        saveState();
+        renderQuiz();
+        renderProgress();
+      });
+
+      document.getElementById("toggle-complete-btn").addEventListener("click", () => {
+        const idx = state.completedModules.indexOf(state.activeTab);
+        if (idx >= 0) {
+          state.completedModules.splice(idx, 1);
+        } else {
+          state.completedModules.push(state.activeTab);
+        }
+        saveState();
+        renderProgress();
+        renderFooter();
+      });
+
+      document.getElementById("prev-module-btn").addEventListener("click", () => {
+        const idx = MODULE_IDS.indexOf(state.activeTab);
+        if (idx > 0) selectTab(MODULE_IDS[idx - 1]);
+      });
+
+      document.getElementById("next-module-btn").addEventListener("click", () => {
+        const idx = MODULE_IDS.indexOf(state.activeTab);
+        const nextIdx = (idx + 1) % MODULE_IDS.length;
+        selectTab(MODULE_IDS[nextIdx]);
+      });
+
+      document.getElementById("reset-progress-btn").addEventListener("click", () => {
+        Object.assign(state, defaultState());
+        saveState();
+        initAll();
+      });
+
+      function initAll() {
+        selectTab(state.activeTab);
+        renderProgress();
+        renderPillar();
+        renderScenarios();
+        renderSources();
+        renderModels();
+        renderSdkPlayground();
+        renderSurfaces();
+        renderSlashCommands();
+        renderMcpSimulator();
+        renderChecklist();
+        renderPlaybook();
+        renderQuiz();
+      }
+
+      initAll();
+    })();
+  </script>
+</body>
+</html>
